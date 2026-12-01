@@ -236,8 +236,9 @@ select:disabled {
   flex-direction: column;
 }
 
-// otherwise tooltips overlap the buttons and flicker.
+// Les info-bulles des boutons Monaco captent la souris : quand elles
+// recouvrent le bouton survolé, elles se ferment et se rouvrent en boucle.
 // ref: https://github.com/EcrituresNumeriques/stylo/issues/1837
-.monaco-editor .find-widget {
-  right: 40px !important;
+.workbench-hover-container {
+  pointer-events: none;
 }
