@@ -13,8 +13,9 @@ import { ArticleResult, CorpusResult } from './SearchResult.jsx'
 
 /**
  * Search field of the header: results open in a modal.
- * The query is kept in the URL (?q=), without adding to the history:
- * reloading the page opens the results again.
+ * The modal follows the URL: it is open while the query is in the URL (?q=),
+ * kept without adding to the history, so reloading the page opens it again.
+ * A result leads to a page without the query, which closes the modal.
  */
 export default function SearchMenu() {
   const { t } = useTranslation()
@@ -23,10 +24,11 @@ export default function SearchMenu() {
   const modal = useModal()
   const search = useSearch(query)
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: on page load only
+  // the modal follows the URL
+  // biome-ignore lint/correctness/useExhaustiveDependencies: on query change only
   useEffect(() => {
-    if (query) modal.show()
-  }, [])
+    query ? modal.show() : modal.close()
+  }, [query])
 
   function updateQuery(value) {
     setSearchParams(
@@ -38,18 +40,17 @@ export default function SearchMenu() {
     )
   }
 
+  // closing removes the query from the URL, if still there: the close event
+  // also comes once a result has been followed
   function closeSearch() {
     modal.close()
-    updateQuery('')
+    if (query) updateQuery('')
   }
 
   function handleSubmit(event) {
     event.preventDefault()
     const value = new FormData(event.target).get('query').trim()
-    if (value) {
-      updateQuery(value)
-      modal.show()
-    }
+    if (value) updateQuery(value)
   }
 
   return (
@@ -79,7 +80,7 @@ export default function SearchMenu() {
           title={t('header.search.title', { query })}
           subtitle={search.results.length > 0 && <SearchSummary {...search} />}
         >
-          <SearchResults {...search} onSelect={closeSearch} />
+          <SearchResults {...search} />
         </Modal>,
         document.body
       )}
@@ -97,7 +98,7 @@ function SearchSummary({ results, total }) {
     : t('header.search.all', { count: total })
 }
 
-function SearchResults({ results, error, isLoading, onSelect }) {
+function SearchResults({ results, error, isLoading }) {
   const { t } = useTranslation()
 
   if (isLoading) return <Loading />
@@ -108,13 +109,9 @@ function SearchResults({ results, error, isLoading, onSelect }) {
     <ul className={styles.results}>
       {results.map(({ article, corpus }) =>
         article ? (
-          <ArticleResult
-            key={article.id}
-            article={article}
-            onSelect={onSelect}
-          />
+          <ArticleResult key={article.id} article={article} />
         ) : (
-          <CorpusResult key={corpus.id} corpus={corpus} onSelect={onSelect} />
+          <CorpusResult key={corpus.id} corpus={corpus} />
         )
       )}
     </ul>
