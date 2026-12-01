@@ -241,3 +241,10 @@ select:disabled {
 .monaco-editor .find-widget {
   right: 40px !important;
 }
+
+// Les info-bulles des boutons Monaco captent la souris : quand elles
+// recouvrent le bouton survolé, elles se ferment et se rouvrent en boucle.
+// ref: https://github.com/EcrituresNumeriques/stylo/issues/1837
+.workbench-hover-container {
+  pointer-events: none;
+}
