@@ -29,9 +29,8 @@ import styles from './SearchMenu.module.scss'
  *
  * @param {object} props
  * @param {{id: string, title: string, updatedAt: string, owner: {id: string}}} props.article
- * @param {() => void} props.onSelect called when leaving the results
  */
-export function ArticleResult({ article, onSelect }) {
+export function ArticleResult({ article }) {
   const { t } = useTranslation('article', { useSuspense: false })
   const sharingModal = useModal()
   // contributors are only needed to share
@@ -73,7 +72,6 @@ export function ArticleResult({ article, onSelect }) {
             role="menuitem"
             className={buttonStyles.primary}
             to={`/article/${article.id}`}
-            onClick={onSelect}
             title={t('actions.edit.title')}
           >
             <Pencil aria-label={t('actions.edit.label')} />
@@ -105,9 +103,8 @@ export function ArticleResult({ article, onSelect }) {
  *
  * @param {object} props
  * @param {{id: string, name: string, updatedAt: string, workspaceId: string|null}} props.corpus
- * @param {() => void} props.onSelect called when leaving the results
  */
-export function CorpusResult({ corpus, onSelect }) {
+export function CorpusResult({ corpus }) {
   const { t } = useTranslation('corpus', { useSuspense: false })
   const exportModal = useModal()
   const { workspaces: userWorkspaces } = useWorkspaces()
@@ -143,7 +140,6 @@ export function CorpusResult({ corpus, onSelect }) {
             role="menuitem"
             className={buttonStyles.primary}
             to={`${corpus.workspaceId ? `/workspaces/${corpus.workspaceId}` : ''}/corpus#corpus-${corpus.id}`}
-            onClick={onSelect}
             title={t('actions.manage.title')}
           >
             <Settings aria-label={t('actions.manage.label')} />
