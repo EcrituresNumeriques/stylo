@@ -1,5 +1,5 @@
 import clsx from 'clsx'
-import { MenuIcon } from 'lucide-react'
+import { MenuIcon, Search } from 'lucide-react'
 import { useEffect, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { NavLink, useRouteLoaderData } from 'react-router'
@@ -13,7 +13,6 @@ import { useActiveWorkspaceId } from '../../../hooks/workspace.js'
 import HelpMenu from './HelpMenu.jsx'
 import styles from './header.module.scss'
 import LanguagesMenu from './LanguagesMenu.jsx'
-import SearchMenu from './SearchMenu.jsx'
 import UserMenu, {
   LoginItem,
   LogoutItem,
@@ -106,14 +105,13 @@ export default function Header() {
           </ul>
         </nav>
 
-        {userId && enableSearch && <SearchMenu />}
-
         <nav
           id="secondary-navigation"
           aria-label={t('header.secondaryMenu.label')}
           className={clsx(styles.isDesktop, styles.hiddenIfCompact)}
         >
           <div className={clsx(styles.listInline)}>
+            {userId && enableSearch && <SearchLink />}
             <UserMenu />
             <HelpMenu mode="compact" />
             <LanguagesMenu mode="compact" />
@@ -172,6 +170,11 @@ export default function Header() {
               {t('header.mainMenu.corpus')}
             </NavLink>
           </li>
+          {userId && enableSearch && (
+            <li className={styles.topNav}>
+              <SearchLink />
+            </li>
+          )}
         </ul>
       </nav>
 
@@ -180,5 +183,18 @@ export default function Header() {
         ref={portalRef}
       />
     </header>
+  )
+}
+
+/**
+ * Link to the search page: only the magnifying glass is visible.
+ */
+function SearchLink() {
+  const { t } = useTranslation()
+  return (
+    <NavLink to="/recherche" title={t('header.search.label')}>
+      <Search aria-hidden className="icon" />
+      <span className="visually-hidden">{t('header.search.label')}</span>
+    </NavLink>
   )
 }

@@ -21,7 +21,11 @@ query search($query: String!) {
         id
         name
         updatedAt
-        workspaceId
+        workspaces {
+          id
+          name
+          color
+        }
       }
       score
     }
