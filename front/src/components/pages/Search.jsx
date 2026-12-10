@@ -1,4 +1,5 @@
 import { Search as SearchIcon } from 'lucide-react'
+import { useId } from 'react'
 import { Helmet } from 'react-helmet-async'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
@@ -64,6 +65,7 @@ export default function Search() {
 
 function SearchResults({ results, total, error, isLoading }) {
   const { t } = useTranslation()
+  const keyboardHintId = useId()
 
   if (isLoading) return <Loading />
   if (error) return <Alert message={error.message} />
@@ -76,12 +78,23 @@ function SearchResults({ results, total, error, isLoading }) {
           ? t('search.page.best', { count: results.length, total })
           : t('search.page.all', { count: total })}
       </p>
+      <p id={keyboardHintId} hidden>
+        {t('focusZone.hint')}
+      </p>
       <ul>
         {results.map(({ article, corpus }) =>
           article ? (
-            <ArticleResult key={article.id} article={article} />
+            <ArticleResult
+              key={article.id}
+              article={article}
+              keyboardHintId={keyboardHintId}
+            />
           ) : (
-            <CorpusResult key={corpus.id} corpus={corpus} />
+            <CorpusResult
+              key={corpus.id}
+              corpus={corpus}
+              keyboardHintId={keyboardHintId}
+            />
           )
         )}
       </ul>

@@ -8,10 +8,12 @@ import {
   Settings,
   UserPlus,
 } from 'lucide-react'
+import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
 import { getArticleContributors } from '../../../hooks/Article.graphql'
+import useFocusZone from '../../../hooks/focusZone.js'
 import { useConditionalFetchData } from '../../../hooks/graphql.js'
 import { useModal } from '../../../hooks/modal.js'
 import { useWorkspaces } from '../../../hooks/workspace.js'
@@ -29,8 +31,10 @@ import styles from './SearchResult.module.scss'
  *
  * @param {object} props
  * @param {{id: string, title: string, updatedAt: string, owner: {id: string}}} props.article
+ * @param {string=} props.keyboardHintId id of the element describing the keyboard navigation
  */
-export function ArticleResult({ article }) {
+export function ArticleResult({ article, keyboardHintId }) {
+  const titleId = useId()
   const { t } = useTranslation('article', { useSuspense: false })
   const sharingModal = useModal()
   // contributors are only needed to share
@@ -45,9 +49,13 @@ export function ArticleResult({ article }) {
   )
 
   return (
-    <ResultItem workspaces={article.workspaces}>
+    <ResultItem
+      workspaces={article.workspaces}
+      titleId={titleId}
+      keyboardHintId={keyboardHintId}
+    >
       <header className={styles.header}>
-        <h3 className={styles.title}>
+        <h3 id={titleId} className={styles.title}>
           <FileText aria-hidden size={18} /> {article.title}
         </h3>
         <ul className={styles.actions}>
@@ -106,8 +114,10 @@ export function ArticleResult({ article }) {
  *
  * @param {object} props
  * @param {{id: string, name: string, updatedAt: string, workspaceId: string|null}} props.corpus
+ * @param {string=} props.keyboardHintId id of the element describing the keyboard navigation
  */
-export function CorpusResult({ corpus }) {
+export function CorpusResult({ corpus, keyboardHintId }) {
+  const titleId = useId()
   const { t } = useTranslation('corpus', { useSuspense: false })
   const exportModal = useModal()
   const { workspaces: userWorkspaces } = useWorkspaces()
@@ -116,9 +126,13 @@ export function CorpusResult({ corpus }) {
   )
 
   return (
-    <ResultItem workspaces={workspaces}>
+    <ResultItem
+      workspaces={workspaces}
+      titleId={titleId}
+      keyboardHintId={keyboardHintId}
+    >
       <header className={styles.header}>
-        <h3 className={styles.title}>
+        <h3 id={titleId} className={styles.title}>
           <Book aria-hidden size={18} /> {corpus.name}
         </h3>
         <ul className={styles.actions}>
@@ -174,16 +188,24 @@ export function CorpusResult({ corpus }) {
 
 /**
  * Card of a result, edged with the color of its workspace (none for the
- * personal space).
+ * personal space). It is a focus zone, like the articles of the list.
  *
  * @param {object} props
  * @param {{color: string}[]} props.workspaces
+ * @param {string} props.titleId
+ * @param {string=} props.keyboardHintId
  * @param {React.ReactNode} props.children
  */
-function ResultItem({ workspaces, children }) {
+function ResultItem({ workspaces, titleId, keyboardHintId, children }) {
+  const focusZoneRef = useFocusZone()
   const color = workspaces[0]?.color
   return (
     <li
+      ref={focusZoneRef}
+      // biome-ignore lint/a11y/noNoninteractiveTabindex: focus zone, Enter gives access to its content
+      tabIndex={0}
+      aria-labelledby={titleId}
+      aria-describedby={keyboardHintId}
       className={clsx(styles.item, color && styles.inWorkspace)}
       style={color && { '--workspace-color': color }}
     >
