@@ -92,7 +92,7 @@
   "header": "Corpus",
   "search": {
     "label": "Recherche",
-    "placeholder": "Par nom ou description"
+    "placeholder": "Filtrer par nom ou description"
   },
   "title": "Liste des corpus - {{ workspace }}",
   "types": {

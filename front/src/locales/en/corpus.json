@@ -92,7 +92,7 @@
   "header": "Corpus",
   "search": {
     "label": "Search",
-    "placeholder": "By name or description"
+    "placeholder": "Filter by name or description"
   },
   "title": "Corpus list - {{ workspace }}",
   "types": {
