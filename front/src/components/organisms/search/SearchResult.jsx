@@ -50,33 +50,36 @@ export function ArticleResult({ article }) {
         <h3 className={styles.title}>
           <FileText aria-hidden size={18} /> {article.title}
         </h3>
-        <div role="menu" className={styles.actions}>
-          <Button
-            role="menuitem"
-            icon={true}
-            onClick={() => sharingModal.show()}
-            title={t('actions.share.title')}
-          >
-            <UserPlus aria-label={t('actions.share.label')} />
-          </Button>
-          <Link
-            role="menuitem"
-            target="_blank"
-            className={buttonStyles.icon}
-            to={`/article/${article.id}/annotate`}
-            title={t('actions.annotate.title')}
-          >
-            <MessageSquareShare aria-label={t('actions.annotate.label')} />
-          </Link>
-          <Link
-            role="menuitem"
-            className={buttonStyles.primary}
-            to={`/article/${article.id}`}
-            title={t('actions.edit.title')}
-          >
-            <Pencil aria-label={t('actions.edit.label')} />
-          </Link>
-        </div>
+        <ul className={styles.actions}>
+          <li>
+            <Button
+              icon={true}
+              onClick={() => sharingModal.show()}
+              title={t('actions.share.title')}
+            >
+              <UserPlus aria-label={t('actions.share.label')} />
+            </Button>
+          </li>
+          <li>
+            <Link
+              target="_blank"
+              className={buttonStyles.icon}
+              to={`/article/${article.id}/annotate`}
+              title={t('actions.annotate.title')}
+            >
+              <MessageSquareShare aria-label={t('actions.annotate.label')} />
+            </Link>
+          </li>
+          <li>
+            <Link
+              className={buttonStyles.primary}
+              to={`/article/${article.id}`}
+              title={t('actions.edit.title')}
+            >
+              <Pencil aria-label={t('actions.edit.label')} />
+            </Link>
+          </li>
+        </ul>
       </header>
       <ResultMetadata
         updatedAt={article.updatedAt}
@@ -118,33 +121,36 @@ export function CorpusResult({ corpus }) {
         <h3 className={styles.title}>
           <Book aria-hidden size={18} /> {corpus.name}
         </h3>
-        <div role="menu" className={styles.actions}>
-          <Button
-            role="menuitem"
-            icon={true}
-            onClick={() => exportModal.show()}
-            title={t('actions.export.title')}
-          >
-            <FileDownIcon aria-label={t('actions.export.label')} />
-          </Button>
-          <Link
-            role="menuitem"
-            target="_blank"
-            className={buttonStyles.icon}
-            to={`/corpus/${corpus.id}/annotate`}
-            title={t('actions.annotate.title')}
-          >
-            <MessageSquareShare aria-label={t('actions.annotate.button')} />
-          </Link>
-          <Link
-            role="menuitem"
-            className={buttonStyles.primary}
-            to={`${corpus.workspaceId ? `/workspaces/${corpus.workspaceId}` : ''}/corpus#corpus-${corpus.id}`}
-            title={t('actions.manage.title')}
-          >
-            <Settings aria-label={t('actions.manage.label')} />
-          </Link>
-        </div>
+        <ul className={styles.actions}>
+          <li>
+            <Button
+              icon={true}
+              onClick={() => exportModal.show()}
+              title={t('actions.export.title')}
+            >
+              <FileDownIcon aria-label={t('actions.export.label')} />
+            </Button>
+          </li>
+          <li>
+            <Link
+              target="_blank"
+              className={buttonStyles.icon}
+              to={`/corpus/${corpus.id}/annotate`}
+              title={t('actions.annotate.title')}
+            >
+              <MessageSquareShare aria-label={t('actions.annotate.button')} />
+            </Link>
+          </li>
+          <li>
+            <Link
+              className={buttonStyles.primary}
+              to={`${corpus.workspaceId ? `/workspaces/${corpus.workspaceId}` : ''}/corpus#corpus-${corpus.id}`}
+              title={t('actions.manage.title')}
+            >
+              <Settings aria-label={t('actions.manage.label')} />
+            </Link>
+          </li>
+        </ul>
       </header>
       <ResultMetadata updatedAt={corpus.updatedAt} workspaces={workspaces} />
 

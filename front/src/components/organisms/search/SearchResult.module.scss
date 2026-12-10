@@ -40,6 +40,9 @@ $spacing: 0.5rem;
   gap: $spacing;
   grid-column: 2;
   grid-row: 1 / span 2;
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }
 
 // liseré à la couleur de l'espace de travail
