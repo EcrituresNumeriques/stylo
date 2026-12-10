@@ -7,7 +7,7 @@
  * première par défaut ; `null` revient à la ligne sur toute la largeur.
  * @type {(number|null)[]}
  */
-export const lineWidths = [80, 120, null]
+export const lineWidths = [null, 80, 120]
 
 /**
  * @param {number|null} [lineWidth]
