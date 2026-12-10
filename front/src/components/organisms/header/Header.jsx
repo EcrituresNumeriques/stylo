@@ -102,7 +102,6 @@ export default function Header() {
                 {t('header.mainMenu.corpus')}
               </NavLink>
             </li>
-            {userId && enableSearch && <SearchItem />}
           </ul>
         </nav>
 
@@ -112,6 +111,7 @@ export default function Header() {
           className={clsx(styles.isDesktop, styles.hiddenIfCompact)}
         >
           <div className={clsx(styles.listInline)}>
+            {userId && enableSearch && <SearchLink />}
             <UserMenu />
             <HelpMenu mode="compact" />
             <LanguagesMenu mode="compact" />
@@ -170,7 +170,11 @@ export default function Header() {
               {t('header.mainMenu.corpus')}
             </NavLink>
           </li>
-          {userId && enableSearch && <SearchItem />}
+          {userId && enableSearch && (
+            <li className={styles.topNav}>
+              <SearchLink />
+            </li>
+          )}
         </ul>
       </nav>
 
@@ -185,14 +189,12 @@ export default function Header() {
 /**
  * Link to the search page: only the magnifying glass is visible.
  */
-function SearchItem() {
+function SearchLink() {
   const { t } = useTranslation()
   return (
-    <li className={styles.topNav}>
-      <NavLink to="/recherche" title={t('header.search.label')}>
-        <Search aria-hidden />
-        <span className="visually-hidden">{t('header.search.label')}</span>
-      </NavLink>
-    </li>
+    <NavLink to="/recherche" title={t('header.search.label')}>
+      <Search aria-hidden className="icon" />
+      <span className="visually-hidden">{t('header.search.label')}</span>
+    </NavLink>
   )
 }
