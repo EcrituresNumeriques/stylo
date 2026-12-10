@@ -287,7 +287,7 @@
     "best": "The {{count}} best results out of {{total, number}}, articles and corpora together",
     "label": "Search my articles and corpora",
     "noResults": "No article or corpus matches this search.",
-    "placeholder": "Search…",
+    "placeholder": "Title, content, keywords…",
     "submit": "Search",
     "title": "Search"
   },

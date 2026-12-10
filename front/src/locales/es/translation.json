@@ -286,7 +286,7 @@
     "best": "Los {{count}} mejores resultados de {{total, number}}, artículos y corpus juntos",
     "label": "Buscar en mis artículos y corpus",
     "noResults": "Ningún artículo ni corpus corresponde a esta búsqueda.",
-    "placeholder": "Buscar…",
+    "placeholder": "Título, contenido, palabras clave…",
     "submit": "Buscar",
     "title": "Búsqueda"
   },
