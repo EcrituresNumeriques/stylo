@@ -15,6 +15,7 @@ import { useCollaboration } from '../../../hooks/collaboration.js'
 import { useStyloExportPreview } from '../../../hooks/stylo-export.js'
 import { useMarkdownValidator } from '../../../hooks/useMarkdownValidator.js'
 import { usePreferenceItem } from '../../../hooks/user.js'
+import previewContainer from '../../../styles/PreviewContainer.module.scss'
 import {
   Alert,
   Loading,
@@ -332,7 +333,10 @@ export default function CollaborativeTextEditor({
 
       {mode === 'preview' && (
         <section
-          className={styles.previewPage}
+          className={clsx(
+            styles.previewPage,
+            previewContainer.previewContainer
+          )}
           dangerouslySetInnerHTML={{ __html }}
         />
       )}
