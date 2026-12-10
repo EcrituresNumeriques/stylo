@@ -69,4 +69,14 @@
   > section > button + button {
     margin-left: 0.5rem;
   }
+
+  // the menu opens leftwards from its button, as in the rest of the app
+  > .dropdown {
+    display: flex;
+    justify-content: flex-end;
+
+    ul {
+      margin-bottom: 0;
+    }
+  }
 }
