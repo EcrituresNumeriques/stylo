@@ -96,14 +96,14 @@ describe('readingPreferences', () => {
     ])
   })
 
-  test('falls back to 80 characters for an unknown width', () => {
+  test('falls back to full width for an unknown width', () => {
     setPreference('editor', 'lineWidth', 42)
     const editor = createFakeEditor()
 
     plugin.setup(editor, api)
 
     expect(optionsWith(editor, 'wordWrap')).toEqual([
-      { wordWrap: 'bounded', wordWrapColumn: 80, wordWrapIndicator: true },
+      { wordWrap: 'on', wordWrapIndicator: false },
     ])
   })
 
@@ -113,16 +113,16 @@ describe('readingPreferences', () => {
 
     expect(editor.actions.map(({ label }) => label)).toEqual([
       ...editorFonts.map(({ label }) => `Police : ${label}`),
+      'Largeur : toute',
       'Largeur : 80',
       'Largeur : 120',
-      'Largeur : toute',
     ])
 
     editor.actions[0].run()
-    editor.actions.at(-2).run()
+    editor.actions.at(-1).run()
     expect(getPreferences('editor')).toMatchObject({
       fontFamily: 'jetbrains-mono',
-      lineWidth: lineWidths[1],
+      lineWidth: lineWidths[2],
     })
     expect(editor.updateOptions).toHaveBeenCalledWith({
       fontFamily: jetbrainsMono.family,

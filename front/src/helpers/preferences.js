@@ -37,7 +37,7 @@ const defaultPreferences = {
   editor: {
     zoomLevel: 0,
     fontFamily: 'jetbrains-mono',
-    lineWidth: 80,
+    lineWidth: null,
   },
   /** @type {ExportPreferences} */
   export: {
