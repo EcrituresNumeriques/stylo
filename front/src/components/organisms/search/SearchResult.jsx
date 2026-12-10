@@ -29,11 +29,10 @@ import styles from './SearchResult.module.scss'
  * Article card, with its three main actions.
  *
  * @param {object} props
- * @param {{id: string, title: string, updatedAt: string, owner: {id: string}}} props.article
+ * @param {{id: string, title: string, updatedAt: string, owner: {id: string}, workspaces: {id: string, name: string, color: string}[]}} props.article
  * @param {string=} props.keyboardHintId id of the element describing the keyboard navigation
  */
 export function ArticleResult({ article, keyboardHintId }) {
-  const titleId = useId()
   const { t } = useTranslation('article', { useSuspense: false })
   const sharingModal = useModal()
   // contributors are only needed to share
@@ -49,50 +48,39 @@ export function ArticleResult({ article, keyboardHintId }) {
 
   return (
     <ResultItem
+      icon={<FileText aria-hidden size={18} />}
+      title={article.title}
+      updatedAt={article.updatedAt}
       workspaces={article.workspaces}
-      titleId={titleId}
       keyboardHintId={keyboardHintId}
+      actions={[
+        <Button
+          key="share"
+          icon={true}
+          onClick={() => sharingModal.show()}
+          title={t('actions.share.title')}
+        >
+          <UserPlus aria-label={t('actions.share.label')} />
+        </Button>,
+        <Link
+          key="annotate"
+          target="_blank"
+          className={buttonStyles.icon}
+          to={`/article/${article.id}/annotate`}
+          title={t('actions.annotate.title')}
+        >
+          <MessageSquareShare aria-label={t('actions.annotate.label')} />
+        </Link>,
+        <Link
+          key="edit"
+          className={buttonStyles.primary}
+          to={`/article/${article.id}`}
+          title={t('actions.edit.title')}
+        >
+          <Pencil aria-label={t('actions.edit.label')} />
+        </Link>,
+      ]}
     >
-      <header className={styles.header}>
-        <h3 id={titleId} className={styles.title}>
-          <FileText aria-hidden size={18} /> {article.title}
-        </h3>
-        <ul className={styles.actions}>
-          <li>
-            <Button
-              icon={true}
-              onClick={() => sharingModal.show()}
-              title={t('actions.share.title')}
-            >
-              <UserPlus aria-label={t('actions.share.label')} />
-            </Button>
-          </li>
-          <li>
-            <Link
-              target="_blank"
-              className={buttonStyles.icon}
-              to={`/article/${article.id}/annotate`}
-              title={t('actions.annotate.title')}
-            >
-              <MessageSquareShare aria-label={t('actions.annotate.label')} />
-            </Link>
-          </li>
-          <li>
-            <Link
-              className={buttonStyles.primary}
-              to={`/article/${article.id}`}
-              title={t('actions.edit.title')}
-            >
-              <Pencil aria-label={t('actions.edit.label')} />
-            </Link>
-          </li>
-        </ul>
-      </header>
-      <ResultMetadata
-        updatedAt={article.updatedAt}
-        workspaces={article.workspaces}
-      />
-
       <Modal
         {...sharingModal.bindings}
         title={
@@ -116,56 +104,45 @@ export function ArticleResult({ article, keyboardHintId }) {
  * @param {string=} props.keyboardHintId id of the element describing the keyboard navigation
  */
 export function CorpusResult({ corpus, keyboardHintId }) {
-  const titleId = useId()
   const { t } = useTranslation('corpus', { useSuspense: false })
   const exportModal = useModal()
+  const workspaceId = corpus.workspaces[0]?.id
 
   return (
     <ResultItem
+      icon={<Book aria-hidden size={18} />}
+      title={corpus.name}
+      updatedAt={corpus.updatedAt}
       workspaces={corpus.workspaces}
-      titleId={titleId}
       keyboardHintId={keyboardHintId}
+      actions={[
+        <Button
+          key="export"
+          icon={true}
+          onClick={() => exportModal.show()}
+          title={t('actions.export.title')}
+        >
+          <FileDownIcon aria-label={t('actions.export.label')} />
+        </Button>,
+        <Link
+          key="annotate"
+          target="_blank"
+          className={buttonStyles.icon}
+          to={`/corpus/${corpus.id}/annotate`}
+          title={t('actions.annotate.title')}
+        >
+          <MessageSquareShare aria-label={t('actions.annotate.button')} />
+        </Link>,
+        <Link
+          key="manage"
+          className={buttonStyles.primary}
+          to={`${workspaceId ? `/workspaces/${workspaceId}` : ''}/corpus#corpus-${corpus.id}`}
+          title={t('actions.manage.title')}
+        >
+          <Settings aria-label={t('actions.manage.label')} />
+        </Link>,
+      ]}
     >
-      <header className={styles.header}>
-        <h3 id={titleId} className={styles.title}>
-          <Book aria-hidden size={18} /> {corpus.name}
-        </h3>
-        <ul className={styles.actions}>
-          <li>
-            <Button
-              icon={true}
-              onClick={() => exportModal.show()}
-              title={t('actions.export.title')}
-            >
-              <FileDownIcon aria-label={t('actions.export.label')} />
-            </Button>
-          </li>
-          <li>
-            <Link
-              target="_blank"
-              className={buttonStyles.icon}
-              to={`/corpus/${corpus.id}/annotate`}
-              title={t('actions.annotate.title')}
-            >
-              <MessageSquareShare aria-label={t('actions.annotate.button')} />
-            </Link>
-          </li>
-          <li>
-            <Link
-              className={buttonStyles.primary}
-              to={`${corpus.workspaces[0] ? `/workspaces/${corpus.workspaces[0].id}` : ''}/corpus#corpus-${corpus.id}`}
-              title={t('actions.manage.title')}
-            >
-              <Settings aria-label={t('actions.manage.label')} />
-            </Link>
-          </li>
-        </ul>
-      </header>
-      <ResultMetadata
-        updatedAt={corpus.updatedAt}
-        workspaces={corpus.workspaces}
-      />
-
       <Modal
         {...exportModal.bindings}
         title={
@@ -189,12 +166,24 @@ export function CorpusResult({ corpus, keyboardHintId }) {
  * personal space). It is a focus zone, like the articles of the list.
  *
  * @param {object} props
- * @param {{color: string}[]} props.workspaces
- * @param {string} props.titleId
+ * @param {React.ReactNode} props.icon
+ * @param {string} props.title
+ * @param {string} props.updatedAt
+ * @param {{id: string, name: string, color: string}[]} props.workspaces
+ * @param {React.ReactElement[]} props.actions each one with a key
  * @param {string=} props.keyboardHintId
- * @param {React.ReactNode} props.children
+ * @param {React.ReactNode=} props.children rendered after the card content (modals…)
  */
-function ResultItem({ workspaces, titleId, keyboardHintId, children }) {
+function ResultItem({
+  icon,
+  title,
+  updatedAt,
+  workspaces,
+  actions,
+  keyboardHintId,
+  children,
+}) {
+  const titleId = useId()
   const focusZoneRef = useFocusZone()
   const color = workspaces[0]?.color
   return (
@@ -207,6 +196,17 @@ function ResultItem({ workspaces, titleId, keyboardHintId, children }) {
       className={clsx(styles.item, color && styles.inWorkspace)}
       style={color && { '--workspace-color': color }}
     >
+      <header className={styles.header}>
+        <h3 id={titleId} className={styles.title}>
+          {icon} {title}
+        </h3>
+        <ul className={styles.actions}>
+          {actions.map((action) => (
+            <li key={action.key}>{action}</li>
+          ))}
+        </ul>
+      </header>
+      <ResultMetadata updatedAt={updatedAt} workspaces={workspaces} />
       {children}
     </li>
   )
