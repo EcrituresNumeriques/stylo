@@ -1,6 +1,6 @@
 {
   "name": "@ecrituresnumeriques/stylo-graphql",
-  "version": "3.13.2",
+  "version": "3.14.0",
   "description": "",
   "main": "app.js",
   "private": true,
