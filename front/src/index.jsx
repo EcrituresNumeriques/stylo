@@ -182,7 +182,6 @@ const router = createBrowserRouter(
           </Route>
         </Route>
 
-        {/* Search */}
         <Route path="recherche" element={<RequireAuth />}>
           <Route index element={<Search />} />
         </Route>
