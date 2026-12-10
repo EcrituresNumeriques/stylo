@@ -18,6 +18,7 @@ import Article from '../organisms/article/Article.jsx'
 import { ArticleForm, TagEditForm, TagsList } from '../organisms/index.js'
 
 import styles from './Articles.module.scss'
+import headerStyles from './ListHeader.module.scss'
 
 export default function Articles() {
   const { t } = useTranslation()
@@ -87,15 +88,15 @@ export default function Articles() {
         <title>{t('articles.page.title', { workspace: workspaceName })}</title>
       </Helmet>
 
-      <div className={styles.header}>
-        <header className={styles.pageHeader}>
-          <div className={styles.pageTitle}>
+      <div className={headerStyles.header}>
+        <header className={headerStyles.pageHeader}>
+          <div className={headerStyles.pageTitle}>
             <PageTitle
               id="articles-list-headline"
               title={t('header.articles.link')}
             />
             <Button
-              className={styles.button}
+              className={headerStyles.button}
               testId="create-article-button"
               primary
               onClick={() => createArticleModal.show()}
@@ -104,11 +105,11 @@ export default function Articles() {
             </Button>
           </div>
           <search
-            className={styles.search}
+            className={headerStyles.search}
             aria-label={t('article.search.label')}
           >
             <Field
-              className={styles.searchField}
+              className={headerStyles.searchField}
               type="search"
               icon={<Search />}
               value={filter}

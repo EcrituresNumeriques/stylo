@@ -90,6 +90,10 @@
   },
   "description": "Un corpus est une collection dʼarticles triables et exportables en une seule action.",
   "header": "Corpus",
+  "search": {
+    "label": "Recherche",
+    "placeholder": "Par nom ou description"
+  },
   "title": "Liste des corpus - {{ workspace }}",
   "types": {
     "book": "Livre",
