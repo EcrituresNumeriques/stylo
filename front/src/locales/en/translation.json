@@ -239,14 +239,7 @@
     "label": "Secondary navigation"
   },
   "header.search": {
-    "all_one": "{{count}} result, articles and corpora together",
-    "all_other": "{{count}} results, articles and corpora together",
-    "best": "The {{count}} best results out of {{total, number}}, articles and corpora together",
-    "label": "Search my articles and corpora",
-    "noResults": "No article or corpus matches this search.",
-    "placeholder": "Search…",
-    "submit": "Search",
-    "title": "Results for “{{ query }}”"
+    "label": "Search my articles and corpora"
   },
   "header.userMenu": {
     "backupLink": "Backup my data",
@@ -288,6 +281,16 @@
   "publication.date": "Date",
   "publication.publishedAt": "Published on",
   "publication.release.details": "Changelog",
+  "search.page": {
+    "all_one": "{{count}} result, articles and corpora together",
+    "all_other": "{{count}} results, articles and corpora together",
+    "best": "The {{count}} best results out of {{total, number}}, articles and corpora together",
+    "label": "Search my articles and corpora",
+    "noResults": "No article or corpus matches this search.",
+    "placeholder": "Search…",
+    "submit": "Search",
+    "title": "Search"
+  },
   "search.placeholder": "Search",
   "story": {
     "ux.toggle_unchecked": "Unchecked",

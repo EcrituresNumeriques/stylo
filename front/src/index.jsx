@@ -90,6 +90,7 @@ const RegisterWithAuthProvider = lazy(
 const Corpus = lazy(() => import('./components/pages/Corpus.jsx'))
 const Articles = lazy(() => import('./components/pages/Articles.jsx'))
 const Workspaces = lazy(() => import('./components/pages/Workspaces.jsx'))
+const Search = lazy(() => import('./components/pages/Search.jsx'))
 const UserAccount = lazy(() => import('./components/pages/UserAccount.jsx'))
 const Annotate = lazy(() => import('./components/pages/Annotate.jsx'))
 const Privacy = lazy(() => import('./components/pages/Privacy.jsx'))
@@ -179,6 +180,11 @@ const router = createBrowserRouter(
             <Route path="articles" element={<Articles />} />
             <Route path="corpus" element={<Corpus />} />
           </Route>
+        </Route>
+
+        {/* Search */}
+        <Route path="recherche" element={<RequireAuth />}>
+          <Route index element={<Search />} />
         </Route>
 
         {/* User account and auth callbacks */}

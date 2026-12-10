@@ -1,0 +1,35 @@
+@use '../../styles/defaults' as *;
+@use '../../styles/variables' as *;
+
+.section {
+  @extend .wrapped-center;
+  padding: 2rem;
+  border: 1px solid $main-border-color;
+  background-color: $extra-background-color;
+}
+
+// champ et bouton accolés
+.form {
+  display: flex;
+  margin: 1rem 0;
+
+  :global(.control-field) {
+    flex: 1;
+    margin: 0;
+  }
+
+  :global(.input) {
+    border-bottom-right-radius: 0;
+    border-top-right-radius: 0;
+  }
+
+  > button {
+    border-bottom-left-radius: 0;
+    border-top-left-radius: 0;
+  }
+}
+
+.summary {
+  color: $main-lighter-color;
+  margin-bottom: 0.75rem;
+}

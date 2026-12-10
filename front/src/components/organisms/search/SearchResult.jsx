@@ -21,11 +21,11 @@ import { Modal } from '../../molecules/index.js'
 import ArticleContributors from '../article/sharing/ArticleContributors.jsx'
 import Export from '../export/Export.jsx'
 
-import headerStyles from './header.module.scss'
-import styles from './SearchMenu.module.scss'
+import headerStyles from '../header/header.module.scss'
+import styles from './SearchResult.module.scss'
 
 /**
- * Compact article card, with its three main actions.
+ * Article card, with its three main actions.
  *
  * @param {object} props
  * @param {{id: string, title: string, updatedAt: string, owner: {id: string}}} props.article
@@ -99,7 +99,7 @@ export function ArticleResult({ article }) {
 }
 
 /**
- * Compact corpus card, with its main actions.
+ * Corpus card, with its main actions.
  *
  * @param {object} props
  * @param {{id: string, name: string, updatedAt: string, workspaceId: string|null}} props.corpus
