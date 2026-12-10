@@ -47,17 +47,35 @@ $spacing: 0.5rem;
   border-left: 5px solid var(--workspace-color);
 }
 
-.metadata {
+.metadata,
+.workspaces {
   align-items: center;
-  color: $main-lighter-color;
   display: flex;
   flex-wrap: wrap;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.metadata {
+  color: $main-lighter-color;
   font-size: 0.9em;
   gap: 0.25em;
   grid-column: 1;
+
+  // tiret entre les items, muet pour les lecteurs d'écran
+  > li + li::before {
+    content: "—" / "";
+    margin-inline-end: 0.25em;
+  }
 }
 
-// pastille, nom et tiret espacés par le gap de .metadata
-.workspace {
-  display: contents;
+// espaces de travail séparés par l'espacement, la pastille en repère
+.workspaces {
+  column-gap: 0.75em;
+
+  > li {
+    align-items: center;
+    display: flex;
+  }
 }

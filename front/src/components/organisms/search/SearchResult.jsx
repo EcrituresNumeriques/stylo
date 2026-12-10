@@ -196,20 +196,25 @@ function ResultItem({ workspaces, children }) {
 function ResultMetadata({ updatedAt, workspaces }) {
   const { t } = useTranslation()
   return (
-    <div className={styles.metadata}>
-      {workspaces.map(({ id, name, color }) => (
-        <span key={id} className={styles.workspace}>
-          <span
-            className={headerStyles.chip}
-            style={{ backgroundColor: color }}
-          />
-          {name}
-          <span>—</span>
-        </span>
-      ))}
-      <span title={t('common.updatedAt.label')}>
+    <ul className={styles.metadata}>
+      {workspaces.length > 0 && (
+        <li>
+          <ul className={styles.workspaces}>
+            {workspaces.map(({ id, name, color }) => (
+              <li key={id}>
+                <span
+                  className={headerStyles.chip}
+                  style={{ backgroundColor: color }}
+                />
+                {name}
+              </li>
+            ))}
+          </ul>
+        </li>
+      )}
+      <li title={t('common.updatedAt.label')}>
         <TimeAgo date={updatedAt} />
-      </span>
-    </div>
+      </li>
+    </ul>
   )
 }
