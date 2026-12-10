@@ -16,7 +16,6 @@ import { getArticleContributors } from '../../../hooks/Article.graphql'
 import useFocusZone from '../../../hooks/focusZone.js'
 import { useConditionalFetchData } from '../../../hooks/graphql.js'
 import { useModal } from '../../../hooks/modal.js'
-import { useWorkspaces } from '../../../hooks/workspace.js'
 import buttonStyles from '../../atoms/Button.module.scss'
 import { Button, TimeAgo } from '../../atoms/index.js'
 import { Modal } from '../../molecules/index.js'
@@ -113,21 +112,17 @@ export function ArticleResult({ article, keyboardHintId }) {
  * Corpus card, with its main actions.
  *
  * @param {object} props
- * @param {{id: string, name: string, updatedAt: string, workspaceId: string|null}} props.corpus
+ * @param {{id: string, name: string, updatedAt: string, workspaces: {id: string, name: string, color: string}[]}} props.corpus
  * @param {string=} props.keyboardHintId id of the element describing the keyboard navigation
  */
 export function CorpusResult({ corpus, keyboardHintId }) {
   const titleId = useId()
   const { t } = useTranslation('corpus', { useSuspense: false })
   const exportModal = useModal()
-  const { workspaces: userWorkspaces } = useWorkspaces()
-  const workspaces = (userWorkspaces ?? []).filter(
-    ({ id }) => id === corpus.workspaceId
-  )
 
   return (
     <ResultItem
-      workspaces={workspaces}
+      workspaces={corpus.workspaces}
       titleId={titleId}
       keyboardHintId={keyboardHintId}
     >
@@ -158,7 +153,7 @@ export function CorpusResult({ corpus, keyboardHintId }) {
           <li>
             <Link
               className={buttonStyles.primary}
-              to={`${corpus.workspaceId ? `/workspaces/${corpus.workspaceId}` : ''}/corpus#corpus-${corpus.id}`}
+              to={`${corpus.workspaces[0] ? `/workspaces/${corpus.workspaces[0].id}` : ''}/corpus#corpus-${corpus.id}`}
               title={t('actions.manage.title')}
             >
               <Settings aria-label={t('actions.manage.label')} />
@@ -166,7 +161,10 @@ export function CorpusResult({ corpus, keyboardHintId }) {
           </li>
         </ul>
       </header>
-      <ResultMetadata updatedAt={corpus.updatedAt} workspaces={workspaces} />
+      <ResultMetadata
+        updatedAt={corpus.updatedAt}
+        workspaces={corpus.workspaces}
+      />
 
       <Modal
         {...exportModal.bindings}

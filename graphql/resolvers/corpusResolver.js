@@ -291,6 +291,22 @@ module.exports = {
       return workspaceId ? workspaceId.toString() : null
     },
 
+    /**
+     * The workspace of the corpus, in a list as for an article: empty for a
+     * personal corpus, or when the user is not a member of the workspace.
+     */
+    async workspaces(corpus, _args, { principal }) {
+      const workspaceId = corpus.workspace?._id ?? corpus.workspace
+      if (!workspaceId || !principal || principal.kind === 'anonymous') {
+        return []
+      }
+      return Workspace.find(
+        principal.kind === 'service'
+          ? { _id: workspaceId }
+          : { _id: workspaceId, 'members.user': principal.user._id }
+      )
+    },
+
     async articles(corpus, _args, context) {
       const articles = (
         await Promise.all(

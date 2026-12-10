@@ -618,6 +618,8 @@ type Corpus {
   workspace: String @deprecated(reason: "Use workspaceId instead.")
   "Workspace of the corpus (null for a personal corpus)"
   workspaceId: ID
+  "Workspace of the corpus, as for an article (empty for a personal corpus or a workspace the user is not a member of)"
+  workspaces: [Workspace!]!
   articles: [CorpusArticle!]!
   creator: User!
   createdAt: DateTime
