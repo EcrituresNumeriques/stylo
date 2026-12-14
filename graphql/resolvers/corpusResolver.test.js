@@ -232,6 +232,67 @@ describe('corpus resolver', () => {
     })
   })
 
+  describe('Corpus.workspaces', () => {
+    test('lists the workspace of the corpus to its members only', async () => {
+      const member = await User.create({
+        email: 'workspaces-member@huma-num.fr',
+      })
+      const other = await User.create({ email: 'workspaces-other@huma-num.fr' })
+      const workspace = await Workspace.create({
+        name: 'Workspace',
+        color: '#000000',
+        members: [{ user: member._id }],
+        creator: member._id,
+      })
+      const corpus = await Corpus.create({
+        name: 'In a workspace',
+        creator: member,
+        workspace,
+      })
+      const workspacesOf = async (user) =>
+        (
+          await CorpusMutation.workspaces(
+            corpus,
+            {},
+            {
+              principal: { kind: 'user', user },
+            }
+          )
+        ).map(({ id }) => id)
+
+      assert.deepEqual(await workspacesOf(member), [workspace.id])
+      assert.deepEqual(await workspacesOf(other), [])
+      assert.deepEqual(
+        await CorpusMutation.workspaces(
+          corpus,
+          {},
+          {
+            principal: { kind: 'anonymous' },
+          }
+        ),
+        []
+      )
+    })
+
+    test('is empty for a personal corpus', async () => {
+      const user = await User.create({
+        email: 'workspaces-personal@huma-num.fr',
+      })
+      const corpus = await Corpus.create({ name: 'Personal', creator: user })
+
+      assert.deepEqual(
+        await CorpusMutation.workspaces(
+          corpus,
+          {},
+          {
+            principal: { kind: 'user', user },
+          }
+        ),
+        []
+      )
+    })
+  })
+
   describe('Mutation.updateCorpusArticlesOrder', () => {
     async function createCorpusWithArticles() {
       const user = await User.create({
