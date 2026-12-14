@@ -26,27 +26,6 @@
   }
 }
 
-.pageHeader {
-  display: flex;
-  gap: 1rem;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-}
-
-.pageTitle {
-  align-items: center;
-  display: flex;
-  flex: 1;
-  gap: 1rem;
-}
-
-.header {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
 .filtersContainer {
   display: flex;
   justify-content: flex-end;
@@ -67,26 +46,6 @@
   &:focus-visible {
     outline: 2px solid $main-color;
     outline-offset: 2px;
-  }
-}
-
-.button {
-  white-space: nowrap;
-}
-
-.search {
-  flex: 1;
-  min-width: min(400px, 100%);
-  @media screen and (min-width: $large-screen-breakpoint) {
-    & {
-      max-width: max(550px, 100%);
-    }
-  }
-}
-
-.searchField {
-  input {
-    width: 100%;
   }
 }
 

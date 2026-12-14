@@ -41,7 +41,7 @@
   "article.legacyEditor.edit.title": "[LEGACY] Modificar el artículo",
   "article.page.title": "{{ title }} (editando)",
   "article.search.label": "Búsqueda",
-  "article.search.placeholder": "Por nombre del artículo",
+  "article.search.placeholder": "Filtrar por título",
   "article.sendCopy.button": "Enviar una copia",
   "article.sendCopy.errorNotification": "No se puede enviar una copia del artículo : {{errMessage}}",
   "article.sendCopy.successNotification": "Copia del artículo enviada a {{username}}",
