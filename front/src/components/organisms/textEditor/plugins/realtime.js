@@ -19,7 +19,10 @@ export default function realtime({ yText, awareness }) {
         new Set([editor]),
         awareness
       )
-      return () => binding.destroy()
+      // y-monaco destroys the binding itself when the model is disposed, and
+      // the model is disposed before the editor: a second destroy makes Yjs
+      // complain about a missing event handler
+      return () => model.isDisposed() || binding.destroy()
     },
   }
 }

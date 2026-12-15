@@ -50,7 +50,7 @@ describe('plugins', () => {
 
   test('realtime binds the model to the shared text, in LF', async () => {
     const [yText, awareness] = [{}, {}]
-    const model = { setEOL: vi.fn() }
+    const model = { setEOL: vi.fn(), isDisposed: () => false }
     const editor = { getModel: () => model }
     const monaco = { editor: { EndOfLineSequence: { LF: 0 } } }
 
@@ -65,6 +65,21 @@ describe('plugins', () => {
     )
     cleanup()
     expect(MonacoBinding.mock.instances[0].destroy).toHaveBeenCalledOnce()
+  })
+
+  test('realtime leaves the binding of a disposed model alone', async () => {
+    MonacoBinding.mockClear()
+    const model = { setEOL: vi.fn(), isDisposed: () => true }
+    const editor = { getModel: () => model }
+    const monaco = { editor: { EndOfLineSequence: { LF: 0 } } }
+
+    const cleanup = await realtime({ yText: {}, awareness: {} }).setup(
+      editor,
+      monaco
+    )
+    cleanup()
+
+    expect(MonacoBinding.mock.instances[0].destroy).not.toHaveBeenCalled()
   })
 
   test.each([
