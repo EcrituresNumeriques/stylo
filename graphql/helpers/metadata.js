@@ -43,6 +43,20 @@ function toObject(yaml) {
   return doc
 }
 
+/**
+ * YAML reads an unquoted date as a number (`2027`) or as a Date (`2021-02-25`).
+ *
+ * @param {String|Number|Date} date
+ * @returns {String}
+ */
+function toDateString(date) {
+  if (date instanceof Date) {
+    return date.toISOString().slice(0, 10)
+  }
+
+  return String(date)
+}
+
 function reformat(yaml, { id, originalUrl, replaceBibliography = false }) {
   if (!yaml || yaml.trim().length === 0) {
     return ''
@@ -69,12 +83,11 @@ function reformat(yaml, { id, originalUrl, replaceBibliography = false }) {
   }
 
   if (doc.date) {
-    const dateString = doc.date.replace(/\//g, '-')
-    const [year, month, day] = dateString.split('-')
-    doc.date = `${year}/${month}/${day}`
-    doc.day = day
-    doc.month = month
+    const [year, month, day] = toDateString(doc.date).split(/[-/]/)
+    doc.date = [year, month, day].filter(Boolean).join('/')
     doc.year = year
+    if (month) doc.month = month
+    if (day) doc.day = day
   }
 
   // add a default title if missing or empty
