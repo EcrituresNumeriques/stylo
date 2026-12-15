@@ -97,6 +97,46 @@ year: "2021"
   )
 })
 
+test('year/month/day are derived from an unquoted date', () => {
+  assert.equal(
+    reformat(
+      `---
+title_f: Stylo
+date: 2021-02-25
+---
+`,
+      { id: 'abcd1234' }
+    ).trim(),
+    `---
+date: "2021/02/25"
+day: "25"
+month: "02"
+title: "Stylo"
+title_f: "Stylo"
+year: "2021"
+---`
+  )
+})
+
+test('a date reduced to a year only sets the year', () => {
+  assert.equal(
+    reformat(
+      `---
+title_f: Stylo
+date: 2027
+---
+`,
+      { id: 'abcd1234' }
+    ).trim(),
+    `---
+date: "2027"
+title: "Stylo"
+title_f: "Stylo"
+year: "2027"
+---`
+  )
+})
+
 test('replace XYZ_f fields by non-formatted XYZ field', () => {
   assert.equal(
     reformat(
