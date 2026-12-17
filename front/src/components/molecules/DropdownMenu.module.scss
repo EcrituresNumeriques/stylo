@@ -12,9 +12,12 @@
     border: 1px solid $main-color;
     right: 0;
     margin-top: 0.15rem;
+    // fits the content, up to a limit: long labels wrap instead of overflowing
+    width: max-content;
+    max-width: min(30rem, 80vw);
     > ul {
       flex-wrap: nowrap;
-      white-space: nowrap;
+      overflow-wrap: break-word;
       display: flex;
       flex-direction: column;
       text-align: start;

@@ -12,6 +12,7 @@ import {
   Alert,
   Avatar,
   Combobox,
+  DropdownMenu,
   FormActions,
   Loading,
   Modal,
@@ -288,6 +289,22 @@ export default function Story() {
         <CreatedByLabel name={"Nom de l'utilisateur"} />
         <br />
         <UpdatedAtLabel date={new Date()} />
+      </section>
+
+      <section className={storyStyles.dropdown} aria-label="Listes déroulantes">
+        <DropdownMenu title="Ouvrir le menu">
+          <ul>
+            {[
+              'Exporter',
+              'Copier l’identifiant de l’article',
+              'Les écritures numériques et la fabrique des savoirs : éditorialisation, légitimation et circulation des textes savants dans l’environnement numérique contemporain',
+            ].map((label) => (
+              <li key={label}>
+                <button type="button">{label}</button>
+              </li>
+            ))}
+          </ul>
+        </DropdownMenu>
       </section>
 
       <section aria-label="Dialogues">
