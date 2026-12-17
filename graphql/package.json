@@ -7,13 +7,28 @@
   "scripts": {
     "delete-user": "node bin/delete-user.mjs",
     "generate-service-token": "node --env-file-if-exists=../.env bin/generate-service-token.js",
-    "test": "c8 --reporter=lcov node --test '**/*.test.js'",
+    "test": "c8 node --test '**/*.test.js'",
     "migrations": "node --env-file-if-exists=../.env ../node_modules/.bin/db-migrate up",
     "lint": "biome ci .",
     "lint:fix": "biome check --write .",
     "posttest": "npm run lint",
     "start": "node app.js",
     "prod": "NODE_ENV=production node --tls-max-v1.2 --heapsnapshot-signal=SIGUSR2 app.js"
+  },
+  "c8": {
+    "all": true,
+    "reporter": [
+      "html",
+      "json-summary",
+      "json"
+    ],
+    "exclude": [
+      "coverage/**",
+      "tests/**",
+      "**/*.test.js",
+      "migrations/**",
+      "data/**"
+    ]
   },
   "author": "",
   "license": "ISC",
