@@ -1,0 +1,572 @@
+@use './variables' as *;
+
+/*
+ * Rendu du corps d'un article (HTML produit par l'export Stylo),
+ * partagé par l'aperçu de l'éditeur et la page d'annotation.
+ *
+ * La classe se pose sur l'élément qui reçoit le HTML : ses enfants directs
+ * sont header (métadonnées), nav (table des matières), hr et article.
+ */
+
+.previewContainer {
+  container-type: inline-size;
+  color: #444;
+  font-family:
+    Georgia, Palatino, 'Palatino Linotype', Times, 'Times New Roman', serif;
+  font-size: 1rem;
+  line-height: 1.7;
+
+  // écarte les styles de l'application : chaque élément repart des styles
+  // par défaut du navigateur, sauf les surlignages posés par Hypothesis.
+  // :where() garde une spécificité minimale, pour que les règles suivantes
+  // l'emportent.
+  :where(:not(hypothesis-highlight)) {
+    all: revert;
+  }
+
+  > * {
+    font-size: 0.8em;
+
+    @container (min-width: 30rem) {
+      font-size: 1em;
+    }
+
+    @container (min-width: 48rem) {
+      font-size: 1.2em;
+    }
+  }
+
+  > hr {
+    display: none;
+  }
+
+  ::selection {
+    background: rgba(255, 255, 0, 0.3);
+    color: $main-color;
+  }
+
+  a {
+    color: #0645ad;
+    text-decoration: none;
+
+    &:visited {
+      color: #0b0080;
+    }
+
+    &:hover {
+      color: #06e;
+    }
+
+    &:active {
+      color: #faa700;
+    }
+
+    &:focus {
+      outline: thin dotted;
+    }
+
+    &[href] {
+      word-break: break-word;
+    }
+
+    &::selection {
+      color: #0645ad;
+    }
+  }
+
+  p {
+    margin: 1em 0;
+  }
+
+  img,
+  video,
+  iframe,
+  audio,
+  canvas,
+  table {
+    max-width: 100%;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    color: #111;
+    line-height: 125%;
+    margin-top: 0.5em;
+    font-weight: normal;
+  }
+
+  h4,
+  h5,
+  h6 {
+    font-weight: bold;
+  }
+
+  h1 {
+    font-size: 2.5em;
+  }
+
+  h2 {
+    font-size: 2em;
+  }
+
+  h3 {
+    font-size: 1.5em;
+  }
+
+  h4 {
+    font-size: 1.2em;
+  }
+
+  h5 {
+    font-size: 1em;
+  }
+
+  h6 {
+    font-size: 0.9em;
+  }
+
+  blockquote {
+    color: #666666;
+    margin: 0;
+    padding-left: 3em;
+    border-left: 0.5em #eee solid;
+  }
+
+  hr {
+    display: block;
+    height: 0.1em;
+    border: 0;
+    border-top: 0.1em solid #aaa;
+    margin: 1em 0;
+    padding: 0;
+  }
+
+  pre,
+  code,
+  kbd,
+  samp {
+    color: $main-color;
+    font-family: monospace, monospace;
+    font-size: 0.98em;
+  }
+
+  pre {
+    white-space: pre-wrap;
+    word-wrap: break-word;
+  }
+
+  b,
+  strong {
+    font-weight: bold;
+  }
+
+  dfn {
+    font-style: italic;
+  }
+
+  ins {
+    background: #ff9;
+    color: $main-color;
+    text-decoration: none;
+  }
+
+  mark {
+    background: #ff0;
+    color: $main-color;
+    font-style: italic;
+    font-weight: bold;
+  }
+
+  sub,
+  sup {
+    font-size: 75%;
+    line-height: 0;
+    position: relative;
+    vertical-align: baseline;
+  }
+
+  sup {
+    top: -0.5em;
+  }
+
+  sub {
+    bottom: -0.25em;
+  }
+
+  ul,
+  ol {
+    margin: 1em 0;
+    padding: 0 0 0 2em;
+  }
+
+  li p:last-child {
+    margin-bottom: 0;
+  }
+
+  ul ul,
+  ol ol {
+    margin: 0.3em 0;
+  }
+
+  dl {
+    margin-bottom: 1em;
+  }
+
+  dt {
+    font-weight: bold;
+    margin-bottom: 0.8em;
+  }
+
+  dd {
+    margin: 0 0 0.8em 2em;
+  }
+
+  dd:last-child {
+    margin-bottom: 0;
+  }
+
+  img {
+    border: 0;
+    vertical-align: middle;
+  }
+
+  figure {
+    display: block;
+    text-align: center;
+    margin: 1em 0;
+  }
+
+  figure img {
+    border: none;
+    margin: 0 auto;
+  }
+
+  figcaption {
+    font-size: 0.8em;
+    font-style: italic;
+    margin: 0 0 0.8em;
+  }
+
+  table {
+    margin-bottom: 2em;
+    border-bottom: 0.1em solid #ddd;
+    border-right: 0.1em solid #ddd;
+    border-spacing: 0;
+    border-collapse: collapse;
+  }
+
+  th {
+    padding: 0.2em 1em;
+    background-color: #eee;
+    border-top: 0.1em solid #ddd;
+    border-left: 0.1em solid #ddd;
+  }
+
+  td {
+    padding: 0.2em 1em;
+    border-top: 0.1em solid #ddd;
+    border-left: 0.1em solid #ddd;
+    vertical-align: top;
+  }
+
+  > header {
+    border: 1px solid rgb(200, 200, 200);
+    padding: 1em;
+    background-color: rgb(240, 240, 240);
+  }
+
+  > article {
+    max-width: 42em;
+  }
+
+  a[id^='fnref']:target {
+    background-color: $text-highlight-color;
+  }
+
+  li[id^='fn']:target {
+    background-color: $text-highlight-color;
+    outline: 1px solid #000;
+  }
+
+  /**
+   * Métadonnées et balisage infra-textuel
+   */
+  :global {
+    .author {
+      font-size: 1.2em;
+      text-align: center;
+    }
+
+    #schema-scholarly-article > span[property='name']:nth-child(1) {
+      font-size: xx-large;
+      line-height: 2em;
+      text-align: center;
+    }
+
+    #schema-scholarly-article > span[property='name']:nth-child(3) {
+      font-size: larger;
+      line-height: 2em;
+      text-align: center;
+    }
+
+    #schema-scholarly-article > span[property='author'] {
+      font-size: large;
+      padding-top: 1.5em;
+      line-height: 2em;
+    }
+
+    div.resume {
+      margin-top: 0.5em;
+    }
+
+    div.resume::before {
+      font-weight: bold;
+    }
+
+    div.resume[lang='en']::before {
+      content: 'Abstract: ';
+    }
+
+    div.resume[lang='fr']::before {
+      content: 'Résumé : ';
+    }
+
+    div.resume[lang='es']::before {
+      content: 'Resumen: ';
+    }
+
+    div.resume[lang='pt']::before {
+      content: 'Abstrato: ';
+    }
+
+    div.resume[lang='uk']::before {
+      content: 'Pеферат: ';
+    }
+
+    div.resume[lang='de']::before {
+      content: 'Abstrakt: ';
+    }
+
+    div.resume[lang='it']::before {
+      content: 'Astratto: ';
+    }
+
+    div.keywords {
+      margin-top: 0.5em;
+    }
+
+    .keywords::before {
+      content: 'Catégories :';
+      font-weight: bold;
+    }
+
+    .keywords > div {
+      display: inline-block;
+    }
+
+    .keywords > div::after {
+      content: ' / ';
+    }
+
+    .keywords > div:last-child::after {
+      content: '.';
+    }
+
+    div.authorKeywords_fr {
+      margin-top: 0.5em;
+    }
+
+    :is(div.authorKeywords_fr, div.authorKeywords_en) span::before {
+      font-weight: bold;
+    }
+
+    :is(div.authorKeywords_fr, div.authorKeywords_en) span::after {
+      content: '.';
+    }
+
+    div.authorKeywords_fr span::before {
+      content: 'Mots-clés auteur : ';
+    }
+
+    div.authorKeywords_en span::before {
+      content: 'Keywords: ';
+    }
+
+    hr#startArticle {
+      margin: 1em 0;
+      height: 1px;
+      border-top: 1px solid rgb(200, 200, 200);
+    }
+
+    p span.epigraphe {
+      margin-left: 10%;
+      margin-right: 20%;
+      text-align: left;
+      margin-bottom: 2em;
+      float: right;
+      font-style: italic;
+    }
+
+    p span.dedicace {
+      margin-left: 10%;
+      text-align: left;
+      margin-bottom: 2em;
+      float: right;
+      font-style: italic;
+    }
+
+    /* ─────────── LIMINAIRES ─────────── */
+    .ack,
+    .acknowledgement {
+      font-style: italic;
+      opacity: 0.8;
+      margin-top: 1.5em;
+    }
+
+    .dedi,
+    .dedication {
+      text-align: right;
+      font-style: italic;
+      margin: 2em 0;
+    }
+
+    .prenote,
+    .endnote {
+      font-style: italic;
+      border-left: 3px solid;
+      padding-left: 1em;
+      margin: 1.5em 0;
+    }
+
+    .argument {
+      background: rgba(0, 0, 0, 0.04);
+      padding: 1em;
+      border-radius: 6px;
+      font-weight: bold;
+      margin-bottom: 1.5em;
+    }
+
+    .epigraph {
+      font-style: italic;
+      margin: 2em 1em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      opacity: 0.9;
+      line-height: 1.4;
+    }
+
+    .sponsor {
+      font-size: 0.95em;
+      opacity: 0.8;
+      margin: 1.5em 0;
+    }
+
+    /* ─────────── SIGNATURE ─────────── */
+    .sig,
+    .sig p {
+      font-family: serif;
+      text-align: right;
+      font-style: italic;
+      margin-top: 2em;
+    }
+
+    /* ─────────── ENTRETIENS ─────────── */
+    .question,
+    .answ,
+    .answer {
+      margin: 1.5em 0;
+      padding: 1em;
+      border-left: 3px solid;
+      background: rgba(0, 0, 0, 0.02);
+      border-radius: 4px;
+    }
+
+    :is(.question, .answ, .answer) .speaker {
+      font-weight: bold;
+      display: block;
+      margin-bottom: 0.5em;
+    }
+
+    /* ─────────── CITATIONS ─────────── */
+    .quote-alt {
+      font-style: italic;
+      background: rgba(0, 0, 0, 0.03);
+      padding: 1em;
+      border-radius: 6px;
+      margin: 1.5em 0;
+    }
+
+    .inlinequote::before {
+      content: '« ';
+    }
+
+    .inlinequote::after {
+      content: ' »';
+    }
+
+    /* ─────────── FIGURES ─────────── */
+    .figure {
+      margin: 2em 0;
+      padding: 1em;
+      border: 1px solid rgba(0, 0, 0, 0.1);
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.02);
+    }
+
+    .figure figure {
+      margin: 1em 0;
+      text-align: center;
+    }
+
+    .figure img {
+      max-width: 100%;
+      border-radius: 6px;
+    }
+
+    .figure figcaption {
+      font-size: 0.9em;
+      opacity: 0.8;
+    }
+
+    .figure .head {
+      font-weight: bold;
+    }
+
+    .figure .credits {
+      font-size: 0.85em;
+      opacity: 0.7;
+      margin-top: 1em;
+      border-top: 1px solid rgba(0, 0, 0, 0.08);
+      padding-top: 0.6em;
+    }
+
+    .verse {
+      display: block;
+      white-space: pre-wrap;
+    }
+
+    /* ─────────── ENCADRÉS ─────────── */
+    .box {
+      border: 2px solid;
+      padding: 1em;
+      border-radius: 8px;
+      margin: 2em 0;
+      background: rgba(0, 0, 0, 0.02);
+    }
+
+    :is(.auth, .aut) :is(.name, .surname) {
+      font-weight: bold;
+    }
+
+    .auth,
+    .aut {
+      display: block;
+      margin-bottom: 0.8em;
+      font-variant: small-caps;
+    }
+  }
+}
