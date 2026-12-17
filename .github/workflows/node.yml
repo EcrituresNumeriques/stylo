@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-22.04
     permissions:
       contents: read
-      # downloads the coverage of the base branch
+      pull-requests: read
       actions: read
 
     steps:
