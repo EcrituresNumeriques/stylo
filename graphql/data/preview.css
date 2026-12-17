@@ -1,0 +1,268 @@
+@page {
+    size: A4;
+    margin-left: 1.8cm;
+    margin-right: 1.8cm;
+    margin-top: 2cm;
+    margin-bottom: 2cm;
+
+    /* pied de page */
+      @bottom-left {
+        content: string(main-title);
+        width: 100%;
+      }
+
+      @bottom-right {
+        content: counter(page);
+      }
+  }
+
+@media print {
+  #main-title {
+    string-set: main-title content(text);
+  }
+  #subtitle {
+    string-set: subtitle content(text);
+  }
+	body {
+    font-family: monospace;
+		font-size: 0.975em;
+	}
+
+  p, li {
+  	line-height: 1.5em;
+  }
+
+  p {
+    margin: 1em auto;
+  }
+
+  img {
+    width: 100%;
+  }
+
+  #titre {
+    string-set: titre content(text);
+  }
+
+  #titre_site {
+    string-set: titre_site content(text);
+  }
+
+  .titre-site {
+    visibility: hidden;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    page-break-after: avoid;
+  }
+  h1:first-child, h2:first-child, h3:first-child {
+      margin-top: 0;
+  }
+  h1 {
+    break-before: page;
+    text-align: right;
+    text-transform: uppercase;
+    font-size: 2.5em;
+    margin-bottom: 1em;
+  }
+  h2.subtitle {
+    font-size: 2em;
+    margin-top: 0em;
+  }
+	h2 {
+		font-size: 1.25em;
+		margin: 1.5em auto 0 auto;
+    text-transform: uppercase;
+	}
+  h3 {
+    font-size: 1.25em;
+    margin-top: 1.5em;
+  }
+  h4 {
+    margin-bottom: -0.75em;
+  }
+
+  .main-content {
+    display: block;
+  }
+
+  hr {
+    visibility: hidden;
+    break-after: page;
+  }
+  /*.break {
+    break-after: page;
+  }*/
+
+/* gestion des citations */
+  .hugo-cite-intext {
+    display: inline-block;
+    vertical-align: baseline; /*compensate for lower height */
+    position: relative;
+    /*font-size: .85em; */ /* reduce to avoid some breaks */
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+  }
+  .hugo-cite-intext
+    .hugo-cite-citation {
+      visibility: hidden;
+      background-color: #ffffff;
+      color: inherit;
+      border: 1px solid currentColor;
+      padding: 1rem;
+      position: absolute;
+      width: 350px;
+      max-width: 100vw;
+      z-index: 1;
+      bottom: 140%;
+      left: 0;
+      margin-left: -50px;
+
+      z-index: 2;
+      transition:
+        visibility 0s .3s,
+        transform .3s ease 0s,
+        opacity .3s ease 0s;
+      opacity: 0;
+      transform: translateY(-8px);
+  }
+  .visually-hidden {
+    clip: rect(1px, 1px, 1px, 1px);
+    height: 1px;
+    overflow: hidden;
+    position: absolute;
+    width: 1px;
+  }
+
+  .numero {
+    font-size: 1.5em;
+    font-weight: 800;
+    display: inline-block;
+    opacity: 0.3;
+}
+
+.module h2 {
+    font-size: 1.75em;
+    margin-top: 1.75em;
+    margin-bottom: 0;
+    display: inline-block;
+    padding-left: 1em;
+}
+
+.module time {
+    display: inline-block;
+    margin-right: auto;
+    opacity: 0.5;
+    padding-left: 1em;
+}
+
+figure {
+  margin: 2.625em auto 2.625em auto;
+}
+
+figcaption {
+  text-align: center;
+  page-break-before: avoid;
+}
+
+svg {
+  width: 100%;
+  height: auto;
+}
+
+.cover h1 {
+  page-break-before: avoid;
+  font-size: 2em;
+  margin: 0 auto 0 auto;
+  text-align: left;
+  line-height: 1em;
+}
+
+.cover p {
+  font-size: 1.25em;
+}
+
+.cover h2 {
+  font-size: 1.25em;
+  margin: 0.5em auto;
+}
+
+.cover small {
+  display: block;
+  font-size: 1.25em;
+}
+
+.colophon {
+  margin-top: 7em;
+}
+
+.resume {
+  margin-bottom: 3em;
+}
+
+/* pandoc'class */
+.csl-entry {
+  margin-bottom: 1em;
+}
+
+header p {
+  margin: 0 auto;
+}
+
+header h1 {
+  font-size: 6.5em;
+}
+
+header {
+  margin-bottom: 2em;
+}
+
+.renvoi {
+  padding: 0.5em;
+  border: dotted black 2px;
+}
+/*
+.columns {
+  margin: 0;
+  column-count: 2;
+  column-gap: 5mm;
+  font-size: 0.9em;
+}
+
+.columns p {
+  margin: 1.5em auto;
+  line-height: 1.5em;
+  text-align: justify;
+  hyphens: auto;
+}
+.columns p:first-child {
+  margin-top: 0;
+}
+.columns h4 {
+  margin-top: 3em;
+  margin-bottom: -1.5em;
+  line-height: 1.5em;
+}
+.columns h4:first-child  {
+  margin-top: 0;
+}
+*/
+.encadre {
+  border: solid 2px black;
+  margin: 2em 0 2em 0;
+  padding: 0.5em;
+}
+.encadre h2 {
+  text-transform: none;
+  font-size: 1em;
+}
+.plus {
+  margin-bottom: 1.5em;
+}
+.columns ul {
+  margin-top: -1em;
+}
+#usages-de-stylo-statistiques {
+  margin-top: 2em;
+}

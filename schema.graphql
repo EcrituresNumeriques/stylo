@@ -19,13 +19,14 @@ type Article {
   id: ID!
   nakalaLink: String
   owner: User
-  preview: ArticlePreviewSettings
   removeContributor(userId: ID!): Article @deprecated(reason: "Use removeArticleContributor mutation at the root instead.")
   removeTags(tags: [ID]!): [Tag] @deprecated(reason: "Use removeArticleTags mutation at the root instead.")
   rename(title: String!): Boolean @deprecated(reason: "Use updateArticle mutation at the root instead.")
   setNakalaLink(nakala: String!): Boolean @deprecated(reason: "Use setArticleNakalaLink mutation at the root instead.")
-  setPreviewSettings(settings: ArticlePreviewInput!): Article @deprecated(reason: "Use setArticlePreviewSettings mutation at the root instead.")
   setZoteroLink(zotero: String!): Boolean @deprecated(reason: "Use setArticleZoteroLink mutation at the root instead.")
+
+  "Settings of the article"
+  settings: ArticleSettings!
   tags: [Tag!]!
   title: String
   updateWorkingVersion(content: WorkingVersionInput!): Article @deprecated(reason: "Use updateArticleWorkingVersion mutation at the root instead.")
@@ -42,14 +43,18 @@ type ArticleContributor {
 }
 
 type ArticlePreviewSettings {
-  stylesheet: String!
-  template: String
+  "Stylesheet of the paginated preview. With fallback, the default stylesheet when the article has none."
+  stylesheet(fallback: Boolean = false): String!
 }
 
 type ArticleSearchResult {
   article: Article!
   "Relevance computed by the text index (results are sorted by decreasing score)"
   score: Float
+}
+
+type ArticleSettings {
+  preview: ArticlePreviewSettings!
 }
 
 type AuthProvider {
@@ -517,12 +522,6 @@ type Mutation {
   setArticleNakalaLink(articleId: ID!, nakala: String!): Article!
   """
 
-  Update the preview settings (stylesheet, template) of an article.
-  Requires authentication with access to the article.
-  """
-  setArticlePreviewSettings(articleId: ID!, input: SetArticlePreviewSettingsInput, settings: ArticlePreviewInput @deprecated(reason: "Use the input argument instead.")): Article!
-  """
-
   Set the Zotero library link on an article. Returns the updated article.
   Requires authentication with access to the article.
   """
@@ -884,12 +883,6 @@ input ArticleOrderInput {
   order: Int!
 }
 
-"Deprecated: use SetArticlePreviewSettingsInput with the input argument of setArticlePreviewSettings instead."
-input ArticlePreviewInput {
-  stylesheet: String
-  template: String
-}
-
 "Deprecated: use CreateArticleVersionInput with the input argument of createArticleVersion instead."
 input ArticleVersionInput {
   major: Boolean
@@ -997,11 +990,6 @@ input SearchFilterInput {
   workspaceId: ID
 }
 
-input SetArticlePreviewSettingsInput {
-  stylesheet: String
-  template: String
-}
-
 input SetCorpusArticlesInput {
   articleIds: [ID]
   corpusId: ID @deprecated(reason: "Use the corpusId argument of setCorpusArticles instead.")
@@ -1014,6 +1002,9 @@ input UpdateArticleBibliographyInput {
 
 input UpdateArticleInput {
   id: ID @deprecated(reason: "Use the articleId argument of updateArticle instead.")
+
+  "Settings of the article (only the given ones are changed)"
+  settings: UpdateArticleSettingsInput
 
   "Identifiers of the tags of the article (unchanged when omitted)"
   tags: [ID]
@@ -1028,6 +1019,15 @@ input UpdateArticleInput {
 input UpdateArticleMetadataInput {
   articleId: ID @deprecated(reason: "Use the articleId argument of updateArticleMetadata instead.")
   metadata: JSON!
+}
+
+input UpdateArticlePreviewSettingsInput {
+  "Stylesheet of the paginated preview (unchanged when omitted, removed when empty)"
+  stylesheet: String
+}
+
+input UpdateArticleSettingsInput {
+  preview: UpdateArticlePreviewSettingsInput
 }
 
 input UpdateArticleWorkingVersionInput {

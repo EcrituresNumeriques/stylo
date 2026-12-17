@@ -5,6 +5,7 @@ const {
 } = require('./userResolver')
 const {
   Article,
+  ArticlePreviewSettings,
   WorkingVersion,
   Query: ArticleQuery,
   Mutation: ArticleMutation,
@@ -62,6 +63,7 @@ module.exports = {
   Article: withId(Article),
   Tag: withId(Tag),
   Version: withId(Version),
+  ArticlePreviewSettings,
   WorkingVersion,
   Workspace: withId(Workspace),
   Corpus: withId(Corpus),

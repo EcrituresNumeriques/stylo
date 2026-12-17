@@ -1,4 +1,4 @@
-const { prefixRulesWith, sanitizeTemplate } = require('./preview.js')
+const { prefixRulesWith, defaultStylesheet } = require('./preview.js')
 
 const { describe, test } = require('node:test')
 const assert = require('node:assert')
@@ -109,21 +109,12 @@ section { break-before: right; }
   })
 })
 
-describe('sanitizeTemplate', () => {
-  const html = `<html>
-  <head>
-    <link rel="stylesheet" href="print-interface.css">
-    <script src="https://unpkg.com/pagedjs@0.3.5/dist/paged.polyfill.js"></script>
-  </head>
-  <body>
-    <h1 onclick="javascript:void">Coucou</h1>
-    <h2>Sous-titre</h2>
-  </body>
-</html>`
-
-  test('returns the body innerHTML with sanitized tags', () => {
-    const safeHtml = sanitizeTemplate(html)
-
-    assert.match(safeHtml, /^\s+<h1>Coucou<\/h1>\n\s+<h2>Sous-titre<\/h2>/)
+describe('defaultStylesheet', () => {
+  test('is prefixed with the preview container', () => {
+    assert.match(defaultStylesheet, /^@page\{size:A4;/)
+    assert.match(
+      defaultStylesheet,
+      /\.stylo-pagedjs-container #main-title\{string-set:main-title content\(text\)}/
+    )
   })
 })

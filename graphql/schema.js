@@ -182,6 +182,17 @@ input UpdateArticleInput {
   tags: [ID]
   "Identifiers of the workspaces of the article (unchanged when omitted)"
   workspaces: [ID]
+  "Settings of the article (only the given ones are changed)"
+  settings: UpdateArticleSettingsInput
+}
+
+input UpdateArticleSettingsInput {
+  preview: UpdateArticlePreviewSettingsInput
+}
+
+input UpdateArticlePreviewSettingsInput {
+  "Stylesheet of the paginated preview (unchanged when omitted, removed when empty)"
+  stylesheet: String
 }
 
 input UpdateArticleBibliographyInput {
@@ -205,7 +216,8 @@ type Article {
   workingVersion: WorkingVersion
   versions(limit: Int, page: Int): [Version!]!
   tags: [Tag!]!
-  preview: ArticlePreviewSettings
+  "Settings of the article"
+  settings: ArticleSettings!
   createdAt: DateTime
   updatedAt: DateTime
   workspaces: [Workspace!]!
@@ -214,7 +226,6 @@ type Article {
   delete(dryRun: Boolean): Boolean @deprecated(reason: "Use deleteArticle mutation at the root instead.")
   removeTags(tags: [ID]!): [Tag] @deprecated(reason: "Use removeArticleTags mutation at the root instead.")
   rename(title: String!): Boolean @deprecated(reason: "Use updateArticle mutation at the root instead.")
-  setPreviewSettings(settings: ArticlePreviewInput!): Article @deprecated(reason: "Use setArticlePreviewSettings mutation at the root instead.")
   setZoteroLink(zotero: String!): Boolean @deprecated(reason: "Use setArticleZoteroLink mutation at the root instead.")
   setNakalaLink(nakala: String!): Boolean @deprecated(reason: "Use setArticleNakalaLink mutation at the root instead.")
   updateWorkingVersion(content: WorkingVersionInput!): Article @deprecated(reason: "Use updateArticleWorkingVersion mutation at the root instead.")
@@ -223,20 +234,13 @@ type Article {
   createVersion(articleVersionInput: ArticleVersionInput!): Article @deprecated(reason: "Use createArticleVersion mutation at the root instead.")
 }
 
+type ArticleSettings {
+  preview: ArticlePreviewSettings!
+}
+
 type ArticlePreviewSettings {
-  stylesheet: String!
-  template: String
-}
-
-"Deprecated: use SetArticlePreviewSettingsInput with the input argument of setArticlePreviewSettings instead."
-input ArticlePreviewInput {
-  stylesheet: String
-  template: String
-}
-
-input SetArticlePreviewSettingsInput {
-  stylesheet: String
-  template: String
+  "Stylesheet of the paginated preview. With fallback, the default stylesheet when the article has none."
+  stylesheet(fallback: Boolean = false): String!
 }
 
 type ArticleContributor {
@@ -1069,12 +1073,6 @@ type Mutation {
   Requires authentication with access to the article.
   """
   removeArticleTags(articleId: ID!, tags: [ID]!): [Tag!]!
-
-  """
-  Update the preview settings (stylesheet, template) of an article.
-  Requires authentication with access to the article.
-  """
-  setArticlePreviewSettings(articleId: ID!, input: SetArticlePreviewSettingsInput, settings: ArticlePreviewInput @deprecated(reason: "Use the input argument instead.")): Article!
 
   """
   Update the working version content of an article (markdown, bibliography, metadata).

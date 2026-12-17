@@ -7,6 +7,7 @@ const User = require('./models/user.js')
 const Version = require('./models/version.js')
 const Workspace = require('./models/workspace.js')
 const { createLoaders } = require('./loaders.js')
+const { defaultStylesheet } = require('./helpers/preview.js')
 
 const { after, before, describe, test } = require('node:test')
 const assert = require('node:assert')
@@ -154,5 +155,37 @@ describe('schema', () => {
     assert.deepEqual(mutation.data.updateArticleBibliography, [])
     assert.deepEqual(mutation.data.setArticleZoteroLink, { id: article.id })
     assert.deepEqual(mutation.data.deleteArticle, { id: article.id })
+  })
+
+  test('resolves the preview stylesheet with and without fallback', async () => {
+    const user = await User.create({ email: 'schema-preview@huma-num.fr' })
+    const article = await Article.create({ title: 'Preview', owner: user._id })
+
+    const { data, errors } = await graphql({
+      schema,
+      source: `query ($articleId: ID!) {
+        article(articleId: $articleId) {
+          settings {
+            preview {
+              stylesheet
+              defaultStylesheet: stylesheet(fallback: true)
+            }
+          }
+        }
+      }`,
+      variableValues: { articleId: article.id },
+      contextValue: {
+        user,
+        userId: user.id,
+        token: { _id: user.id },
+        loaders: createLoaders(),
+      },
+    })
+
+    assert.equal(errors, undefined)
+    assert.deepEqual(data.article.settings.preview, {
+      stylesheet: '',
+      defaultStylesheet,
+    })
   })
 })
