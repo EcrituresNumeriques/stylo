@@ -3,6 +3,7 @@
   "flags": {
     "nakala": { "state": "on" },
     "webdav": { "state": "on" },
-    "search": { "state": "on" }
+    "search": { "state": "on" },
+    "pagedPreview": { "state": "on" }
   }
 }
