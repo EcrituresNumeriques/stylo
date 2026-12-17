@@ -8,8 +8,15 @@ import CollaborativeTextEditor from './CollaborativeTextEditor.jsx'
 vi.mock('../../../hooks/article.js', () => ({
   useArticleVersion: vi.fn(),
   useArticleMetadata: () => ({ metadata: {} }),
+  useArticlePreviewStylesheet: ({ enabled }) => ({
+    stylesheet: enabled ? 'p{color:red}' : undefined,
+    isLoading: false,
+  }),
   useEditableArticle: () => ({
-    article: { title: 'Article', workingVersion: { md: '' } },
+    article: {
+      title: 'Article',
+      workingVersion: { md: '' },
+    },
     bibliography: null,
     isLoading: false,
   }),
@@ -32,6 +39,11 @@ vi.mock('../../../hooks/stylo-export.js', () => ({
 }))
 vi.mock('./CollaborativeEditorArticleHeader.jsx', () => ({
   default: () => null,
+}))
+vi.mock('../preview/PreviewPaged.jsx', () => ({
+  default: ({ stylesheet }) => (
+    <div data-testid="paged" data-stylesheet={stylesheet} />
+  ),
 }))
 vi.mock('../../molecules/MonacoEditor.jsx', () => ({
   default: () => null,
@@ -106,5 +118,27 @@ describe('CollaborativeTextEditor', () => {
       expect(diff).toHaveTextContent('# Version → # Working copy')
     )
     expect(diff).toHaveAttribute('data-read-only', 'true')
+  })
+
+  test('lays out the paged preview with the article stylesheet', async () => {
+    useArticleVersion.mockReturnValue({ version: {}, isLoading: false })
+
+    renderWithProviders(<CollaborativeTextEditor articleId="a1" mode="paged" />)
+
+    expect(await screen.findByTestId('paged')).toHaveAttribute(
+      'data-stylesheet',
+      'p{color:red}'
+    )
+  })
+
+  test('keeps the linear preview in preview mode', async () => {
+    useArticleVersion.mockReturnValue({ version: {}, isLoading: false })
+
+    renderWithProviders(
+      <CollaborativeTextEditor articleId="a1" mode="preview" />
+    )
+
+    await waitFor(() => expect(useArticleVersion).toHaveBeenCalled())
+    expect(screen.queryByTestId('paged')).toBeNull()
   })
 })

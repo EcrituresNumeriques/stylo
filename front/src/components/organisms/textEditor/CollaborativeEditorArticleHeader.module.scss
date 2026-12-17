@@ -3,6 +3,8 @@
 }
 
 .title {
+  // the title keeps its place until the article is loaded
+  min-height: 1lh;
   display: flex;
   align-items: center;
   justify-items: center;
@@ -30,7 +32,7 @@
 .row {
   display: flex;
   align-items: center;
-  margin-bottom: 0.5rem;
+  margin: 1rem 0;
   gap: 0.75rem;
   justify-content: space-between;
 }

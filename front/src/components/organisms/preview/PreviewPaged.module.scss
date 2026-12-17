@@ -1,3 +1,28 @@
+@use "../../../styles/variables" as *;
+
+// scrolls within the content area, like the linear preview
+.preview {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+// covers the pages while Paged.js lays them out, like the loading area of the editor
+.loading {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 1rem;
+  border: 1px solid $main-border-color;
+  background-color: $main-background-color;
+}
+
+// Paged.js measures the pages: they are laid out, but not shown yet
+.layingOut {
+  visibility: hidden;
+}
+
 .pagedContainer {
   --color-mbox: rgba(0, 0, 0, 0.2);
   --margin: calc(var(--pagedjs-margin-left) / 2);
@@ -24,9 +49,10 @@
         gap: var(--margin);
         flex-direction: row;
         flex-wrap: wrap;
-        justify-content: flex-start;
+        justify-content: center;
         transform-origin: 0 0;
-        margin: var(--margin) auto;
+        // at the top of the content area, like the linear preview, and centred
+        margin: 0 auto;
       }
 
       /* roughly 2 portrait A4 next to each other */
@@ -36,14 +62,6 @@
         }
       }
 
-      .pagedjs_page {
-        margin-left: auto;
-        margin-right: auto;
-      }
-
-      // .pagedjs_first_page {
-      //   margin-left: calc(50% + var(--margin));
-      // }
     }
 
     @media screen {

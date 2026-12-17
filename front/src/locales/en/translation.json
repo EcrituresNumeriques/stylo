@@ -33,7 +33,11 @@
     "preview": "Preview"
   },
   "article.editor.modes.menuLabel": "Article modes",
+  "article.editor.mode": "Display",
+  "article.editor.pagedPreview": "Paged preview",
+  "article.editor.pagedPreviewLoading": "Laying out…",
   "article.editor.preview": "Preview",
+  "article.editor.write": "Write",
   "article.editors.label": "Editors online",
   "article.filter.label": "Filter",
   "article.filter.placeholder": "By article name",
