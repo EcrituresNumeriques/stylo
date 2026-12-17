@@ -24,7 +24,7 @@ export default function ArticleTableOfContents({
     ({ target }) => {
       hasHtmlAnchors
         ? document
-            .querySelector(`#${target.dataset.headingAnchor}`)
+            .getElementById(target.dataset.headingAnchor)
             ?.scrollIntoView()
         : onCursorPositionChange?.({
             lineNumber: parseInt(target.dataset.index, 10),
