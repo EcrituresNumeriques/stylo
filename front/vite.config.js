@@ -175,6 +175,15 @@ export default defineConfig(async ({ mode }) => {
         '/graphql': {
           target: 'http://127.0.0.1:3030',
         },
+        // git repository of a corpus: /corpus/{id}.git/… → /graphql/git/corpus/{id}/…
+        '^/corpus/[^/]+\\.git/': {
+          target: 'http://127.0.0.1:3030',
+          rewrite: (path) =>
+            path.replace(
+              /^\/corpus\/([^/]+)\.git\//,
+              '/graphql/git/corpus/$1/'
+            ),
+        },
         '^/(login/|authorize/|logout|feed/|community/|authorization-code|version)':
           {
             target: 'http://127.0.0.1:3030',

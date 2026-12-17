@@ -103,6 +103,7 @@ function articleRefId(article) {
 }
 
 module.exports = {
+  getCorpusByContext,
   Mutation: {
     /**
      * Create a new corpus.

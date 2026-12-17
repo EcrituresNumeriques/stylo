@@ -20,6 +20,11 @@
       "label": "Anotar",
       "title": "Anotar el corpus"
     },
+    "clone": {
+      "label": "Copiar la URL <code>git</code> del corpus",
+      "success": "URL git copiada al portapapeles.",
+      "title": "Copiar la URL git del corpus"
+    },
     "copyId": {
       "label": "Copiar identificador",
       "success": "Identificador copiado al portapapeles.",
