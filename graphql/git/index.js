@@ -63,16 +63,18 @@ async function loadRepository(corpusId, req) {
     token: req.token,
     userId: req.user._id.toString(),
   })
-  const order = new Map(
-    corpus.articles.map(({ article, order }) => [article.toString(), order])
+  // same order as the API: by `order`, then by position in the corpus
+  const position = new Map(
+    [...corpus.articles]
+      .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+      .map(({ article }, index) => [article.toString(), index])
   )
   const articles = await Article.find(
-    { _id: { $in: [...order.keys()] } },
+    { _id: { $in: [...position.keys()] } },
     { title: 1, workingVersion: 1, updatedAt: 1 }
   ).lean()
   articles.sort(
-    (a, b) =>
-      (order.get(a._id.toString()) ?? 0) - (order.get(b._id.toString()) ?? 0)
+    (a, b) => position.get(a._id.toString()) - position.get(b._id.toString())
   )
   for (const article of articles) {
     article.workingVersion.md = WorkingVersion.md({

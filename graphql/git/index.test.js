@@ -66,6 +66,7 @@ describe('git clone of a corpus', () => {
     updatedAt: new Date('2026-12-01'),
     workingVersion: { ydoc: ydoc('# Introduction\n'), bib: '', metadata: {} },
   }
+  let articles = [article]
   let corpus
   let dir
   let server
@@ -111,8 +112,13 @@ describe('git clone of a corpus', () => {
           ? corpus
           : null,
     }))
+    // copies without structuredClone, which turns ObjectIds into plain objects
     mock.method(Article, 'find', () => ({
-      lean: async () => [structuredClone(article)],
+      lean: async () =>
+        articles.map((a) => ({
+          ...a,
+          workingVersion: { ...a.workingVersion },
+        })),
     }))
 
     const app = express()
@@ -176,6 +182,34 @@ describe('git clone of a corpus', () => {
       { headers: { authorization: `Bearer ${token}` } }
     )
     assert.equal(response.status, 404)
+  })
+
+  // the API keeps the position in the corpus when the order is the same
+  test('keeps the order of the corpus between articles of the same order', async () => {
+    const conclusion = {
+      _id: new mongoose.Types.ObjectId(),
+      title: 'Conclusion',
+      updatedAt: new Date('2026-12-01'),
+      workingVersion: { ydoc: ydoc('# Conclusion\n'), bib: '', metadata: {} },
+    }
+    corpus.articles = [
+      { article: conclusion._id, order: 0 },
+      { article: article._id, order: 0 },
+    ]
+    articles = [article, conclusion]
+    await git([
+      'clone',
+      '-q',
+      `http://user:${token}@${url.slice(7)}/corpus/${corpusId}`,
+      'ordered',
+    ])
+    const metadata = JSON.parse(
+      readFileSync(path.join(dir, 'ordered', 'index.json'), 'utf8')
+    )
+    assert.deepEqual(
+      metadata.articles.map(({ path }) => path),
+      ['conclusion', 'introduction']
+    )
   })
 
   test('refuses pushes', async () => {
