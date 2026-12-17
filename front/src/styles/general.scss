@@ -242,3 +242,10 @@ select:disabled {
 .workbench-hover-container {
   pointer-events: none;
 }
+
+// Monaco place l'info-bulle comme si elle tenait sur une ligne ; contre le bord
+// de l'éditeur, elle passe sur deux, recouvre le bouton survolé et clignote.
+// ref: https://github.com/EcrituresNumeriques/stylo/issues/1837
+.workbench-hover .hover-contents {
+  white-space: nowrap !important;
+}
