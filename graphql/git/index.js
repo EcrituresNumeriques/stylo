@@ -1,6 +1,7 @@
 const express = require('express')
 
 const Article = require('../models/article.js')
+const Workspace = require('../models/workspace.js')
 const { corpusLayout } = require('../helpers/layout.js')
 const {
   layoutObjects,
@@ -85,8 +86,10 @@ async function loadRepository(corpusId, req) {
       name: corpus.name,
       type: corpus.type,
       description: corpus.description,
-      creator: corpus.creator?._id ?? corpus.creator,
-      workspace: corpus.workspace,
+      creator: corpus.creator,
+      workspace:
+        corpus.workspace &&
+        (await Workspace.findById(corpus.workspace, 'name description').lean()),
       metadata: corpus.metadata,
       updatedAt: corpus.updatedAt,
     },

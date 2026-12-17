@@ -146,7 +146,8 @@ describe('git clone of a corpus', () => {
       readFileSync(path.join(cloned, 'index.json'), 'utf8')
     )
     assert.equal(metadata.name, 'Mon corpus')
-    assert.equal(metadata.creatorId, String(userId))
+    // the creator is described without their email
+    assert.deepEqual(metadata.creator, { id: String(userId) })
     await git(['-C', cloned, 'fsck', '--strict'])
   })
 

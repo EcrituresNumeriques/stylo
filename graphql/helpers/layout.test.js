@@ -73,6 +73,38 @@ test('corpusLayout of an empty corpus only contains its metadata', () => {
   })
 })
 
+test('corpusLayout describes the creator without private data, and the workspace', () => {
+  const layout = corpusLayout(
+    {
+      _id: 'c1',
+      name: 'Essai',
+      creator: {
+        _id: 'u1',
+        displayName: 'Ada',
+        firstName: 'Ada',
+        lastName: 'Lovelace',
+        email: 'ada@example.org',
+        username: 'ada',
+      },
+      workspace: { _id: 'w1', name: 'Labo', description: '', color: '#fff' },
+    },
+    []
+  )
+  const { creator, workspace } = JSON.parse(layout.get('index.json'))
+  assert.deepEqual(creator, {
+    id: 'u1',
+    displayName: 'Ada',
+    firstName: 'Ada',
+    lastName: 'Lovelace',
+  })
+  assert.deepEqual(workspace, { id: 'w1', name: 'Labo', description: '' })
+})
+
+test('corpusLayout of a personal corpus has no workspace', () => {
+  const layout = corpusLayout({ _id: 'c1', name: 'Perso', workspace: null }, [])
+  assert.equal(JSON.parse(layout.get('index.json')).workspace, null)
+})
+
 test('backupLayout lays out the latest version and each version of an article', () => {
   const files = { article: '# A', bibliography: '', metadata: { title: 'A' } }
   const layout = backupLayout([
