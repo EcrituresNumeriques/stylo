@@ -153,6 +153,22 @@
       max-width: 100%;
     }
 
+    table {
+      margin-bottom: 2em;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      padding: 0.2em 1em;
+      border: 0.1em solid #ddd;
+      vertical-align: top;
+    }
+
+    th {
+      background-color: #eee;
+    }
+
     ul,
     ol,
     p,
