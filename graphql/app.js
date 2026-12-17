@@ -87,6 +87,7 @@ const Y = yjsUtils.Y
 const WebSocket = require('ws')
 const { handleEvents } = require('./events')
 const { requestHandler: backupRequestHandler } = require('./backup')
+const { gitRouter } = require('./git/index.js')
 const {
   readHandler: attachmentReadHandler,
   uploadHandler: attachmentUploadHandler,
@@ -313,6 +314,9 @@ app.post(
   attachmentUploadHandler
 )
 app.get('/graphql/attachments/:attachmentId', attachmentReadHandler)
+
+/* Git repositories (read-only), under /graphql to go through the existing reverse proxies */
+app.use('/graphql/git', gitRouter({ jwtSecret }))
 
 /*
  * GraphQL interface
