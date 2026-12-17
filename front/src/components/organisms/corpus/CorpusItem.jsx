@@ -1,12 +1,13 @@
 import clsx from 'clsx'
 import { FileDownIcon, MessageSquareShare, Settings, Trash } from 'lucide-react'
 import { useCallback, useEffect, useMemo } from 'react'
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router'
 import { toast } from 'react-toastify'
 import { useCopyToClipboard } from 'react-use'
 
 import { useCorpusActions } from '../../../hooks/corpus.js'
+import { useFeature } from '../../../hooks/features.js'
 import useFocusZone from '../../../hooks/focusZone.js'
 import { useModal } from '../../../hooks/modal.js'
 import { useDisplayName } from '../../../hooks/user.js'
@@ -58,6 +59,7 @@ export default function CorpusItem({ corpus, keyboardHintId }) {
   const displayName = useDisplayName()
   const { t } = useTranslation('corpus', { useSuspense: false })
   const [, copyToClipboard] = useCopyToClipboard()
+  const enableGit = useFeature('git')
 
   const deleteCorpusModal = useModal()
   const exportCorpusModal = useModal()
@@ -94,6 +96,11 @@ export default function CorpusItem({ corpus, keyboardHintId }) {
     copyToClipboard(corpusId)
     toast(t('actions.copyId.success'), { type: 'success' })
   }, [])
+
+  const handleCopyClone = useCallback(() => {
+    copyToClipboard(`${window.location.origin}/corpus/${corpusId}.git`)
+    toast(t('actions.clone.success'), { type: 'success' })
+  }, [copyToClipboard, corpusId, t])
 
   return (
     <article
@@ -164,6 +171,21 @@ export default function CorpusItem({ corpus, keyboardHintId }) {
                   {t('actions.copyId.label')}
                 </button>
               </li>
+              {enableGit && (
+                <li>
+                  <button
+                    type="button"
+                    onClick={handleCopyClone}
+                    title={t('actions.clone.title')}
+                  >
+                    <Trans
+                      t={t}
+                      i18nKey="actions.clone.label"
+                      components={{ code: <code /> }}
+                    />
+                  </button>
+                </li>
+              )}
               <li>
                 <button
                   type="button"
