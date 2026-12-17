@@ -75,6 +75,14 @@
   display: none;
 }
 
+// same place as the editor while the content is loading
+.loadingArea {
+  flex: 1;
+  min-height: 200px;
+  padding: 1rem;
+  border: 1px solid $main-border-color;
+}
+
 .previewPage {
   padding: 1.5rem 1rem 2rem;
   background-color: $extra-background-color;

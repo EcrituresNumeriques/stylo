@@ -2,48 +2,63 @@ import clsx from 'clsx'
 import { Previewer } from 'pagedjs'
 import { useEffect, useRef, useState } from 'react'
 
-import { compileTemplate } from '../../../helpers/preview.js'
-import { useStyloExportPreview } from '../../../hooks/stylo-export.js'
 import { Loading } from '../../molecules/index.js'
 
 import styles from './PreviewPaged.module.scss'
 
-export default function Preview({ preview, metadata, text, bibliography }) {
+/**
+ * Paginated preview of an article: Paged.js lays out the HTML of the Pandoc preview.
+ *
+ * @param {object} props
+ * @param {string} [props.html] HTML of the Pandoc preview
+ * @param {string} props.stylesheet
+ * @returns {import('react').ReactElement}
+ */
+export default function PreviewPaged({ html, stylesheet }) {
   const renderRef = useRef(null)
   const [isLoading, setIsLoading] = useState(true)
-  const { template, stylesheet } = preview
-  const md_content = text
-  const bib_content = bibliography
-  const { html } = useStyloExportPreview({
-    md_content,
-    metadata,
-    bib_content,
-  })
 
   useEffect(() => {
-    if (html && isLoading) {
-      const render = compileTemplate(template)
+    if (!html) return
 
-      const base64Stylesheet = `data:text/css;base64,${btoa(stylesheet)}`
-      new Previewer()
-        .preview(
-          render({ ...metadata, body: html }),
-          [base64Stylesheet],
-          renderRef.current
-        )
-        .then(() => setIsLoading(false))
+    let cancelled = false
+    // a fresh target per rendering: an outdated rendering goes on in a detached element
+    const target = document.createElement('div')
+    const stylesheetUrl = URL.createObjectURL(
+      new Blob([stylesheet], { type: 'text/css' })
+    )
+    const previewer = new Previewer()
+    setIsLoading(true)
+    renderRef.current.replaceChildren(target)
+    const rendering = previewer
+      .preview(html, [stylesheetUrl], target)
+      .then(() => !cancelled && setIsLoading(false))
+
+    return () => {
+      cancelled = true
+      // Paged.js adds its styles to the document head
+      rendering.finally(() => {
+        previewer.polisher.destroy()
+        URL.revokeObjectURL(stylesheetUrl)
+      })
     }
-  }, [html, metadata])
+  }, [html, stylesheet])
 
   return (
-    <>
-      <Loading label="Processing paginated preview…" hidden={!isLoading} />
+    <div className={styles.preview}>
+      {isLoading && (
+        <div className={styles.loading}>
+          <Loading label="article.editor.pagedPreviewLoading" />
+        </div>
+      )}
       <section
-        className={clsx(styles.pagedContainer, 'stylo-pagedjs-container')}
+        className={clsx(
+          styles.pagedContainer,
+          isLoading && styles.layingOut,
+          'stylo-pagedjs-container'
+        )}
         ref={renderRef}
-      >
-        <template data-ref="pagedjs-content" />
-      </section>
-    </>
+      />
+    </div>
   )
 }

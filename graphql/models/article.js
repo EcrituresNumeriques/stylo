@@ -13,7 +13,7 @@ const {
   computeMajorVersion,
   computeMinorVersion,
 } = require('../helpers/versions.js')
-const { prefixRulesWith, sanitizeTemplate } = require('../helpers/preview.js')
+const { prefixRulesWith } = require('../helpers/preview.js')
 const { searchable } = require('../plugins/search.js')
 
 /** @typedef {import('mongoose').FilterQuery<import('./article')>} ArticleFilter */
@@ -88,11 +88,6 @@ const articleSchema = new Schema(
         type: String,
         default: '',
         set: prefixRulesWith.bind(null, 'stylo-pagedjs-container'),
-      },
-      template: {
-        type: String,
-        default: '',
-        set: sanitizeTemplate,
       },
     },
   },
@@ -212,11 +207,6 @@ const articleSchema = new Schema(
       async setNakalaLink(nakala) {
         this.set('nakalaLink', nakala)
         return this.save({ timestamps: false })
-      },
-
-      async setPreviewSettings(settings) {
-        await this.set('preview', settings, { merge: true }).save()
-        return this
       },
 
       async updateWorkingVersion(content) {

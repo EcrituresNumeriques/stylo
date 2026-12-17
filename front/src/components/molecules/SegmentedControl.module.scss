@@ -1,0 +1,49 @@
+@use "../../styles/variables" as *;
+
+// reprend les boutons .secondary et .primary (atoms/Button)
+.group {
+  display: inline-flex;
+}
+
+.option {
+  cursor: pointer;
+
+  & + & {
+    margin-left: -1px;
+  }
+
+  input {
+    position: absolute;
+    opacity: 0;
+  }
+
+  span {
+    display: inline-flex;
+    align-items: center;
+    line-height: 1.5;
+    padding: calc(0.5em - 1px) calc(0.8em - 1px);
+    border: 1px solid $main-color;
+    background-color: $main-background-color;
+    color: $main-color;
+    user-select: none;
+  }
+
+  &:hover span {
+    background-color: rgba(0, 0, 0, 0.2);
+  }
+
+  input:checked + span {
+    background-color: $main-color;
+    color: $main-background-color;
+  }
+
+  input:focus-visible + span {
+    outline: 2px solid $main-color-links;
+    outline-offset: 2px;
+    position: relative;
+  }
+}
+
+.compact .option span {
+  padding: calc(0.25em - 1px) calc(0.6em - 1px);
+}

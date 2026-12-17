@@ -33,7 +33,11 @@
     "preview": "Vista previa"
   },
   "article.editor.modes.menuLabel": "Modos de artículo",
+  "article.editor.mode": "Visualización",
+  "article.editor.pagedPreview": "Vista previa paginada",
+  "article.editor.pagedPreviewLoading": "Maquetando…",
   "article.editor.preview": "Vista previa",
+  "article.editor.write": "Escritura",
   "article.editors.label": "Editores en línea",
   "article.filter.label": "Filtrar",
   "article.filter.placeholder": "Por nombre de artículo",

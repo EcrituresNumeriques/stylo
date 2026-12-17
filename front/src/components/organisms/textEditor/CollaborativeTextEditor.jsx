@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next'
 import { isFocusLost } from '../../../helpers/focus.js'
 import {
   useArticleMetadata,
+  useArticlePreviewStylesheet,
   useArticleVersion,
   useEditableArticle,
 } from '../../../hooks/article.js'
@@ -22,6 +23,7 @@ import {
   MonacoEditor,
 } from '../../molecules/index.js'
 import defaultEditorOptions from '../monaco/options.js'
+import PreviewPaged from '../preview/PreviewPaged.jsx'
 import { actionTypes } from './actions/index.js'
 import CollaborativeEditorArticleHeader from './CollaborativeEditorArticleHeader.jsx'
 import CollaborativeEditorWebSocketStatus from './CollaborativeEditorWebSocketStatus.jsx'
@@ -38,7 +40,7 @@ import {
  * @param {object} props
  * @param {string} props.articleId
  * @param {string|undefined} props.versionId
- * @param {'write' | 'compare' | 'preview'} props.mode
+ * @param {'write' | 'compare' | 'preview' | 'paged'} props.mode
  * @param {object} props.writers
  * @param {{ lineNumber: number, column: number }} props.cursorPosition
  * @param {function} props.onWritersChange
@@ -93,6 +95,9 @@ export default function CollaborativeTextEditor({
     versionId,
   })
 
+  const { stylesheet, isLoading: isStylesheetLoading } =
+    useArticlePreviewStylesheet({ articleId, enabled: mode === 'paged' })
+
   const { value: activeMenu, setValue: setActiveMenu } = usePreferenceItem(
     `${articleId}.activeMenu`,
     'article'
@@ -101,7 +106,7 @@ export default function CollaborativeTextEditor({
   const { metadata } = useArticleMetadata({ articleId, versionId })
 
   const { html: __html, isLoading: isPreviewLoading } = useStyloExportPreview({
-    ...(mode === 'preview'
+    ...(mode === 'preview' || mode === 'paged'
       ? {
           md_content: versionId ? version.md : yText?.toString(),
           metadata,
@@ -132,11 +137,13 @@ export default function CollaborativeTextEditor({
   } = useMarkdownValidator(editorRef, profiles, validationContext)
 
   const hasVersion = useMemo(() => Boolean(versionId), [versionId])
-  const isLoading =
-    yText === null ||
-    isPreviewLoading ||
-    isWorkingVersionLoading ||
-    isVersionLoading
+  // the header stays in place: only the content area waits
+  const isEditorLoading =
+    yText === null || isWorkingVersionLoading || isVersionLoading
+  const isContentLoading =
+    isEditorLoading ||
+    ((mode === 'preview' || mode === 'paged') && isPreviewLoading) ||
+    (mode === 'paged' && isStylesheetLoading)
 
   const options = useMemo(
     () => ({
@@ -304,25 +311,20 @@ export default function CollaborativeTextEditor({
     editor?.revealLineNearTop(line + 1, 1) // smooth
   }, [editorRef, cursorPosition])
 
-  if (isLoading) {
-    return <Loading />
-  }
-
-  if (error) {
-    return <Alert message={error.message} />
-  }
-
   return (
     <>
       <style>{dynamicStyles}</style>
-      <Helmet>
-        <title>{article.title}</title>
-      </Helmet>
+      {article && (
+        <Helmet>
+          <title>{article.title}</title>
+        </Helmet>
+      )}
 
       <CollaborativeEditorArticleHeader
-        articleTitle={article.title}
+        articleTitle={article?.title}
         versionId={versionId}
         writers={writers}
+        mode={mode}
       />
 
       <CollaborativeEditorWebSocketStatus
@@ -330,14 +332,26 @@ export default function CollaborativeTextEditor({
         status={websocketStatus}
       />
 
-      {mode === 'preview' && (
+      {error && <Alert message={error.message} />}
+
+      {!error && isContentLoading && (
+        <div className={styles.loadingArea}>
+          <Loading />
+        </div>
+      )}
+
+      {!isContentLoading && mode === 'preview' && (
         <section
           className={styles.previewPage}
           dangerouslySetInnerHTML={{ __html }}
         />
       )}
 
-      {mode === 'compare' && (
+      {!isContentLoading && mode === 'paged' && (
+        <PreviewPaged html={__html} stylesheet={stylesheet} />
+      )}
+
+      {!isContentLoading && mode === 'compare' && (
         <div className={styles.collaborativeEditor}>
           <MonacoDiffEditor
             className={styles.editor}
@@ -352,23 +366,26 @@ export default function CollaborativeTextEditor({
         </div>
       )}
 
-      <div
-        className={clsx(
-          styles.collaborativeEditor,
-          mode !== 'write' && styles.hidden
-        )}
-      >
-        <MonacoEditor
-          width={'100%'}
-          height={'auto'}
-          options={options}
-          className={styles.editor}
-          language="markdown"
-          plugins={plugins}
-          onMount={handleEditorDidMount}
-          {...(hasVersion ? { value: version.md } : {})}
-        />
-      </div>
+      {/* once mounted, the editor stays mounted while it is hidden */}
+      {!error && !isEditorLoading && (
+        <div
+          className={clsx(
+            styles.collaborativeEditor,
+            mode !== 'write' && styles.hidden
+          )}
+        >
+          <MonacoEditor
+            width={'100%'}
+            height={'auto'}
+            options={options}
+            className={styles.editor}
+            language="markdown"
+            plugins={plugins}
+            onMount={handleEditorDidMount}
+            {...(hasVersion ? { value: version.md } : {})}
+          />
+        </div>
+      )}
     </>
   )
 }

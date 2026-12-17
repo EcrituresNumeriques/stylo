@@ -18,6 +18,7 @@ const {
   computeMinorVersion,
 } = require('../helpers/versions.js')
 const { previewEntries } = require('../helpers/bibliography.js')
+const { defaultStylesheet } = require('../helpers/preview.js')
 const { logger } = require('../logger.js')
 const { toLegacyFormat } = require('../helpers/metadata.js')
 const Sentry = require('@sentry/node')
@@ -181,13 +182,16 @@ module.exports = {
         args.updateArticleInput
       )
       const id = requireArgument('articleId', args.articleId, input.id)
-      const { title, tags, workspaces } = input
+      const { title, tags, workspaces, settings } = input
       const article = await getArticleByContext(id, context)
       if (title) {
         article.title = title
       }
       if (Array.isArray(tags)) {
         article.tags = tags
+      }
+      if (settings?.preview?.stylesheet != null) {
+        article.set('preview.stylesheet', settings.preview.stylesheet)
       }
       if (Array.isArray(workspaces)) {
         const currentWorkspaces = await Workspace.findByArticleId(id)
@@ -464,12 +468,6 @@ module.exports = {
       return article.tags
     },
 
-    async setArticlePreviewSettings(_root, args, context) {
-      const settings = requireArgument('input', args.input, args.settings)
-      const article = await getArticleByContext(args.articleId, context)
-      return article.setPreviewSettings(settings)
-    },
-
     async updateArticleWorkingVersion(_root, args, context) {
       const content = requireArgument('input', args.input, args.content)
       const article = await getArticleByContext(args.articleId, context)
@@ -586,6 +584,11 @@ module.exports = {
   },
 
   Article: {
+    settings(article) {
+      // the preview settings are stored at the root of the article
+      return { preview: article.preview ?? {} }
+    },
+
     workingVersion(article) {
       if (!article.workingVersion) {
         return article.workingVersion
@@ -673,11 +676,6 @@ module.exports = {
       return article.tags
     },
 
-    /** @deprecated Use setArticlePreviewSettings root mutation instead. */
-    async setPreviewSettings(article, { settings }) {
-      return article.setPreviewSettings(settings)
-    },
-
     /** @deprecated Use updateArticleWorkingVersion root mutation instead. */
     async updateWorkingVersion(article, { content }) {
       return article.updateWorkingVersion(content)
@@ -701,6 +699,12 @@ module.exports = {
       }
       await article.save()
       return article
+    },
+  },
+
+  ArticlePreviewSettings: {
+    stylesheet({ stylesheet }, { fallback }) {
+      return stylesheet || (fallback ? defaultStylesheet : '')
     },
   },
 

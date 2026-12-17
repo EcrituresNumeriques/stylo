@@ -8,6 +8,7 @@ import {
   deleteArticle,
   duplicateArticle,
   getArticleMetadata,
+  getArticlePreviewStylesheet,
   getArticleTags,
   getEditableArticle,
   removeArticleTags,
@@ -504,6 +505,32 @@ export function useArticleVersions({ articleId }) {
     error,
     isLoading,
     article: data?.article,
+  }
+}
+
+/**
+ * Stylesheet of the paginated preview, the default one when the article has none.
+ *
+ * @param {object} params
+ * @param {string} params.articleId
+ * @param {boolean} params.enabled fetched only when enabled
+ * @returns {{ stylesheet: string|undefined, error: Error|undefined, isLoading: boolean }}
+ */
+export function useArticlePreviewStylesheet({ articleId, enabled }) {
+  const { data, error, isLoading } = useConditionalFetchData(
+    enabled
+      ? { query: getArticlePreviewStylesheet, variables: { articleId } }
+      : null,
+    {
+      revalidateOnFocus: false,
+      revalidateOnReconnect: false,
+    }
+  )
+
+  return {
+    error,
+    isLoading,
+    stylesheet: data?.article.settings.preview.stylesheet,
   }
 }
 

@@ -33,7 +33,11 @@
     "preview": "Aperçu"
   },
   "article.editor.modes.menuLabel": "Modes d'article",
+  "article.editor.mode": "Affichage",
+  "article.editor.pagedPreview": "Aperçu paginé",
+  "article.editor.pagedPreviewLoading": "Mise en page…",
   "article.editor.preview": "Aperçu",
+  "article.editor.write": "Écriture",
   "article.editors.label": "Collaborateurs en ligne",
   "article.filter.label": "Filtrer",
   "article.filter.placeholder": "Par nom dʼarticle",

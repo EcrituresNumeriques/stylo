@@ -3,8 +3,10 @@ const {
   Article: ArticleResolver,
   Query: ArticleQuery,
   Mutation: ArticleMutation,
+  ArticlePreviewSettings: ArticlePreviewSettingsResolver,
   WorkingVersion: WorkingVersionResolver,
 } = require('./articleResolver')
+const { defaultStylesheet } = require('../helpers/preview.js')
 const Workspace = require('../models/workspace')
 const Article = require('../models/article')
 const Version = require('../models/version')
@@ -984,6 +986,70 @@ describe('article resolver', () => {
       assert.equal(
         WorkingVersionResolver.md({ ydoc, articleId: new ObjectId() }),
         ''
+      )
+    })
+  })
+
+  describe('preview settings', () => {
+    test('updateArticle stores a prefixed stylesheet', async () => {
+      const context = { user: user5, userId: user5._id, token: {} }
+      const article = await Article.create({ title: 'CSS', owner: user5._id })
+
+      const updated = await ArticleMutation.updateArticle(
+        {},
+        {
+          articleId: article.id,
+          input: { settings: { preview: { stylesheet: 'p { color: red }' } } },
+        },
+        context
+      )
+      assert.equal(
+        ArticleResolver.settings(updated).preview.stylesheet,
+        '.stylo-pagedjs-container p{color:red}'
+      )
+    })
+
+    test('updateArticle keeps the stylesheet without preview settings', async () => {
+      const context = { user: user5, userId: user5._id, token: {} }
+      const article = await Article.create({
+        title: 'CSS',
+        owner: user5._id,
+        preview: { stylesheet: 'p { color: red }' },
+      })
+
+      const updated = await ArticleMutation.updateArticle(
+        {},
+        { articleId: article.id, input: { title: 'Renamed' } },
+        context
+      )
+      assert.equal(
+        updated.preview.stylesheet,
+        '.stylo-pagedjs-container p{color:red}'
+      )
+    })
+
+    test('stylesheet returns the stored stylesheet', () => {
+      const preview = { stylesheet: 'p{color:red}' }
+      assert.equal(
+        ArticlePreviewSettingsResolver.stylesheet(preview, { fallback: true }),
+        'p{color:red}'
+      )
+    })
+
+    test('stylesheet returns an empty string without fallback', () => {
+      assert.equal(
+        ArticlePreviewSettingsResolver.stylesheet({ stylesheet: '' }, {}),
+        ''
+      )
+    })
+
+    test('stylesheet returns the default stylesheet with fallback', () => {
+      assert.equal(
+        ArticlePreviewSettingsResolver.stylesheet(
+          { stylesheet: '' },
+          { fallback: true }
+        ),
+        defaultStylesheet
       )
     })
   })

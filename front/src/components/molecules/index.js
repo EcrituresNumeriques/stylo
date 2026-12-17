@@ -10,6 +10,7 @@ export {
   MonacoDiffEditor,
 } from './MonacoEditor.jsx'
 export { default as ObjectMetadataLabel } from './ObjectMetadataLabel.jsx'
+export { default as SegmentedControl } from './SegmentedControl.jsx'
 export { default as Combobox } from './SelectCombobox.jsx'
 export { default as Toggle } from './Toggle.jsx'
 export { default as Version } from './Version.jsx'

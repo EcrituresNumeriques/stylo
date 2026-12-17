@@ -54,16 +54,6 @@ fragment editableArticleFields on Article {
   nakalaLink
 }
 
-fragment previewArticleFields on Article {
-  # actually, as we do not request new article data when switching from WRITE to PREVIEW
-  # we skip this data fetching optimization for now
-  # css @include(if: $isPreview)
-  preview {
-    stylesheet
-    template
-  }
-}
-
 mutation updateArticle($articleId: ID!, $input: UpdateArticleInput!) {
   updateArticle(articleId: $articleId, input: $input) {
     id
@@ -223,7 +213,6 @@ query getArticle($id: ID!, $version: ID!, $hasVersion: Boolean!) {
   article(articleId: $id) {
     ...basicArticleFields
     ...editableArticleFields
-    ...previewArticleFields
   }
 
   version(versionId: $version) @include(if: $hasVersion) {
@@ -235,7 +224,6 @@ query getArticlePreview($id: ID!, $version: ID!, $hasVersion: Boolean!) {
   sharedArticle(articleId: $id) {
     ...basicArticleFields
     ...editableArticleFields
-    ...previewArticleFields
 
     workingVersion {
       metadata
@@ -252,7 +240,6 @@ query getEditableArticle($article: ID!, $hasVersion: Boolean!, $version: ID!) {
   article(articleId: $article) {
     ...basicArticleFields
     ...editableArticleFields
-    ...previewArticleFields
 
     workingVersion {
       bibPreview
@@ -263,5 +250,15 @@ query getEditableArticle($article: ID!, $hasVersion: Boolean!, $version: ID!) {
     ...basicVersionFields
     ...articleVersionFields
     bibPreview
+  }
+}
+
+query getArticlePreviewStylesheet($articleId: ID!) {
+  article(articleId: $articleId) {
+    settings {
+      preview {
+        stylesheet(fallback: true)
+      }
+    }
   }
 }

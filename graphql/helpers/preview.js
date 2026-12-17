@@ -1,7 +1,6 @@
+const { readFileSync } = require('node:fs')
+const { join } = require('node:path')
 const { parse, walk, generate } = require('css-tree')
-const DOMPurify = require('dompurify')
-const { JSDOM } = require('jsdom')
-
 function shouldBePrefixed({ node, selectorName }) {
   return (
     node.type === 'Selector' &&
@@ -57,18 +56,12 @@ function prefixRulesWith(selectorName, css) {
   return generate(ast)
 }
 
-function sanitizeTemplate(html) {
-  const window = new JSDOM('').window
-  const purify = DOMPurify(window)
+/**
+ * Stylesheet of the paginated preview when an article has none, prefixed once.
+ */
+const defaultStylesheet = prefixRulesWith(
+  'stylo-pagedjs-container',
+  readFileSync(join(__dirname, '..', 'data', 'preview.css'), 'utf8')
+)
 
-  return purify.sanitize(html, {
-    KEEP_CONTENT: false,
-    USE_PROFILES: {
-      html: true,
-      svg: true,
-      mathMl: true,
-    },
-  })
-}
-
-module.exports = { prefixRulesWith, sanitizeTemplate }
+module.exports = { prefixRulesWith, defaultStylesheet }

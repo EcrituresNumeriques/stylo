@@ -159,6 +159,7 @@ describe('ServiceReadOnlyRule', () => {
 
     assert.deepEqual(found.sort(), [
       'Article.versions',
+      'ArticlePreviewSettings.stylesheet',
       'Corpus.article',
       'User.articles',
       'Version.yaml',

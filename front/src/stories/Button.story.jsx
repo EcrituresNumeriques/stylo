@@ -1,8 +1,18 @@
 import { Check, Copy } from 'lucide-react'
+import { useState } from 'react'
 
 import { Button } from '../components/atoms/index.js'
+import { SegmentedControl } from '../components/molecules/index.js'
+
+const modes = [
+  { value: 'write', labelKey: 'article.editor.write' },
+  { value: 'preview', labelKey: 'article.editor.preview' },
+  { value: 'paged', labelKey: 'article.editor.pagedPreview' },
+]
 
 export default function ButtonStory() {
+  const [mode, setMode] = useState('write')
+
   return (
     <>
       <h2>Boutons</h2>
@@ -18,6 +28,21 @@ export default function ButtonStory() {
       <Button icon={true}>
         <Copy />
       </Button>
+      <h4>Choix exclusifs</h4>
+      <SegmentedControl
+        labelKey="article.editor.mode"
+        options={modes}
+        value={mode}
+        onChange={setMode}
+      />
+      <h4>Choix exclusifs compacts</h4>
+      <SegmentedControl
+        labelKey="article.editor.mode"
+        options={modes}
+        value={mode}
+        onChange={setMode}
+        compact
+      />
     </>
   )
 }
