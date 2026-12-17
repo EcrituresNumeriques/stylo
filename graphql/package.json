@@ -17,8 +17,18 @@
   },
   "c8": {
     "all": true,
-    "reporter": ["html", "json-summary", "json"],
-    "exclude": ["coverage/**", "tests/**", "**/*.test.js", "migrations/**", "data/**"]
+    "reporter": [
+      "html",
+      "json-summary",
+      "json"
+    ],
+    "exclude": [
+      "coverage/**",
+      "tests/**",
+      "**/*.test.js",
+      "migrations/**",
+      "data/**"
+    ]
   },
   "author": "",
   "license": "ISC",
