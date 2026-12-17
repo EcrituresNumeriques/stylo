@@ -2,24 +2,12 @@ const archiver = require('archiver')
 const { logger } = require('../logger')
 
 /**
- * Creates a zip Buffer from a list of structured articles.
- * Each article is stored as:
- * articles/
- *   {articleId}/
- *     info.json
- *     latest/
- *       article.md
- *       bibliography.bib
- *       metadata.json
- *     {version}.{revision}/
- *       article.md
- *       bibliography.bib
- *       metadata.json
+ * Creates a zip Buffer from a layout.
  *
- * @param {Array<{id: string, info: object, latest: object, versions: object}>} articles - Structured articles (as returned by `getArticles`)
+ * @param {import('../helpers/layout.js').Layout} layout - file paths and their content
  * @returns {Promise<Buffer>}
  */
-async function zip(articles) {
+async function zip(layout) {
   return new Promise((resolve, reject) => {
     const archive = archiver('zip', { zlib: { level: 9 } })
     const chunks = []
@@ -31,40 +19,12 @@ async function zip(articles) {
       reject(err)
     })
 
-    for (const article of articles) {
-      const id = article.id
-
-      archive.append(JSON.stringify(article.info, null, 2), {
-        name: `articles/${id}/info.json`,
-      })
-      archive.append(article.latest.article, {
-        name: `articles/${id}/latest/article.md`,
-      })
-      archive.append(article.latest.bibliography, {
-        name: `articles/${id}/latest/bibliography.bib`,
-      })
-      archive.append(JSON.stringify(article.latest.metadata, null, 2), {
-        name: `articles/${id}/latest/metadata.json`,
-      })
-
-      Object.entries(article.versions).forEach(([key, value]) => {
-        archive.append(JSON.stringify(value.info, null, 2), {
-          name: `articles/${id}/${key}/info.json`,
-        })
-        archive.append(value.article, {
-          name: `articles/${id}/${key}/article.md`,
-        })
-        archive.append(value.bibliography, {
-          name: `articles/${id}/${key}/bibliography.bib`,
-        })
-        archive.append(JSON.stringify(value.metadata, null, 2), {
-          name: `articles/${id}/${key}/metadata.json`,
-        })
-      })
+    for (const [name, content] of layout) {
+      archive.append(content, { name })
     }
 
     archive.finalize().catch((err) => {
-      console.log({ err })
+      logger.error({ err }, 'Something went wrong while zipping articles')
       reject(err)
     })
   })
