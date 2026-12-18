@@ -1,7 +1,9 @@
-import { beforeEach, describe, expect, test } from 'vitest'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
 import {
+  createRequestQueue,
   fetchBibliographyFromCollectionHref,
+  fetchUserCollections,
   prefixLegacyUrl,
   toApiUrl,
   ZoteroUrlError,
@@ -356,5 +358,135 @@ describe('prefixLegacyUrl', () => {
     )
 
     expect(prefixLegacyUrl()).toBeUndefined()
+  })
+})
+
+describe('createRequestQueue', () => {
+  test('runs at most `limit` tasks at once and keeps the results in order', async () => {
+    const queue = createRequestQueue(2)
+    let running = 0
+    let maxRunning = 0
+    const task = (value) => async () => {
+      running++
+      maxRunning = Math.max(maxRunning, running)
+      await new Promise((resolve) => setTimeout(resolve, 1))
+      running--
+      return value
+    }
+
+    const results = await Promise.all(
+      [1, 2, 3, 4, 5].map((value) => queue.add(task(value)))
+    )
+
+    expect(results).toEqual([1, 2, 3, 4, 5])
+    expect(maxRunning).toBe(2)
+  })
+})
+
+const json = (body, headers = {}) =>
+  new Response(JSON.stringify(body), { status: 200, headers })
+
+describe('fetchUserCollections', () => {
+  beforeEach(() => {
+    fetch.mockRestore()
+    fetch.mockImplementation(async (href) => {
+      const url = new URL(href)
+      const start = url.searchParams.get('start')
+
+      switch (url.pathname) {
+        case '/keys/token':
+          return json({ userID: 1, key: 'key' })
+        case '/users/1/groups':
+          return json(
+            [{ links: { self: { href: 'https://api.zotero.org/groups/10' } } }],
+            { 'Total-Results': '1' }
+          )
+        case '/users/1/collections':
+          return start === '2'
+            ? json([{ key: 'C' }], { 'Total-Results': '3' })
+            : json([{ key: 'A' }, { key: 'B' }], { 'Total-Results': '3' })
+        case '/groups/10/collections':
+          return json([{ key: 'G' }], { 'Total-Results': '1' })
+        default:
+          return new Response('', { status: 404 })
+      }
+    })
+  })
+
+  test('returns the collections of every library and page, with progress', async () => {
+    const onProgress = vi.fn()
+    const collections = await fetchUserCollections('token', { onProgress })
+
+    expect(collections.map(({ key }) => key)).toEqual(['A', 'B', 'C', 'G'])
+    // key, groups, 2 pages of user collections, group collections
+    expect(onProgress).toHaveBeenLastCalledWith({
+      total: 5,
+      inFlight: 0,
+      done: 5,
+    })
+  })
+})
+
+describe('Zotero delays', () => {
+  const collectionHref = 'https://api.zotero.org/groups/1/collections/ABCD'
+
+  beforeEach(() => {
+    fetch.mockRestore()
+    vi.useFakeTimers()
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  test('waits for Retry-After before retrying', async () => {
+    fetch
+      .mockResolvedValueOnce(
+        new Response('', { status: 429, headers: { 'Retry-After': '2' } })
+      )
+      .mockResolvedValueOnce(new Response('', { status: 200 }))
+
+    const bib = fetchBibliographyFromCollectionHref({ collectionHref })
+
+    await vi.advanceTimersByTimeAsync(1999)
+    expect(fetch).toHaveBeenCalledTimes(1)
+
+    await vi.advanceTimersByTimeAsync(1)
+    expect(fetch).toHaveBeenCalledTimes(2)
+    await expect(bib).resolves.toBe('')
+  })
+
+  test('holds the next requests back when asked to back off', async () => {
+    fetch
+      .mockResolvedValueOnce(
+        new Response('', {
+          status: 200,
+          headers: {
+            Backoff: '3',
+            Link: '<https://api.zotero.org/page/2>; rel="next"',
+          },
+        })
+      )
+      .mockResolvedValueOnce(new Response('', { status: 200 }))
+
+    const bib = fetchBibliographyFromCollectionHref({ collectionHref })
+
+    await vi.advanceTimersByTimeAsync(2999)
+    expect(fetch).toHaveBeenCalledTimes(1)
+
+    await vi.advanceTimersByTimeAsync(1)
+    expect(fetch).toHaveBeenCalledTimes(2)
+    await expect(bib).resolves.toBe('')
+  })
+
+  test('gives up after 3 attempts', async () => {
+    fetch.mockResolvedValue(new Response('', { status: 500 }))
+
+    const bib = fetchBibliographyFromCollectionHref({ collectionHref })
+    const assertion = expect(bib).rejects.toThrow('Maximum attempts reached')
+
+    await vi.runAllTimersAsync()
+    await assertion
+    expect(fetch).toHaveBeenCalledTimes(3)
   })
 })
