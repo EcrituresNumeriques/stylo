@@ -86,6 +86,7 @@ export default function BibliographyZoteroImport({
     Boolean(zoteroToken)
   )
   const [hasCollectionsError, setCollectionsError] = useState(false)
+  const [collectionsProgress, setCollectionsProgress] = useState(null)
 
   /*
    * Collection URL
@@ -181,7 +182,8 @@ export default function BibliographyZoteroImport({
     if (zoteroToken) {
       setLoadingCollections(true)
       setCollectionsError(false)
-      fetchUserCollections(zoteroToken)
+      setCollectionsProgress(null)
+      fetchUserCollections(zoteroToken, { onProgress: setCollectionsProgress })
         .then(setZoteroCollections)
         .catch((err) => {
           captureException(err)
@@ -209,6 +211,7 @@ export default function BibliographyZoteroImport({
             value={collectionUrl}
             onChange={handleCollectionUrlChange}
             isLoading={isLoadingCollections}
+            progress={collectionsProgress}
             hasError={hasCollectionsError}
           />
         )}
