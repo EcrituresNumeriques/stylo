@@ -154,6 +154,14 @@ describe('git clone of a corpus', () => {
     assert.equal(metadata.name, 'Mon corpus')
     // the creator is described without their email
     assert.deepEqual(metadata.creator, { id: String(userId) })
+    const { stdout: author } = await git([
+      '-C',
+      cloned,
+      'log',
+      '-1',
+      '--format=%an <%ae>',
+    ])
+    assert.match(author, /^Stylo <noreply@[^>]+>\n$/)
     await git(['-C', cloned, 'fsck', '--strict'])
   })
 

@@ -1,5 +1,7 @@
 const express = require('express')
 
+const config = require('../config.js')
+
 const Article = require('../models/article.js')
 const Workspace = require('../models/workspace.js')
 const { corpusLayout } = require('../helpers/layout.js')
@@ -29,7 +31,11 @@ const { WorkingVersion } = require('../resolvers/articleResolver.js')
  */
 
 const AGENT = 'agent=stylo'
-const SIGNATURE = { name: 'Stylo', email: 'stylo@ecrituresnumeriques.ca' }
+// the server builds the commit: it signs it with the domain of this Stylo instance
+const SIGNATURE = {
+  name: 'Stylo',
+  email: `noreply@${new URL(config.get('attachments.baseUrl')).hostname}`,
+}
 
 /**
  * Builds the Git objects of a corpus and its commit.
