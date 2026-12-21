@@ -2,6 +2,7 @@ const mongoose = require('mongoose')
 
 const { zip } = require('./zip')
 const { json } = require('./json')
+const { backupLayout } = require('../helpers/layout.js')
 const Article = require('../models/article')
 const { createLoaders } = require('../loaders')
 const Workspace = require('../models/workspace')
@@ -70,7 +71,7 @@ async function requestHandler(req, res) {
     const content =
       format === 'json'
         ? Buffer.from(JSON.stringify(json(articles)))
-        : await zip(articles)
+        : await zip(backupLayout(articles))
     const contentType =
       format === 'json' ? 'application/json' : 'application/zip'
 

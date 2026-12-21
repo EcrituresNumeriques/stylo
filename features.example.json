@@ -1,6 +1,7 @@
 {
   "groups": {},
   "flags": {
+    "git": { "state": "on" },
     "nakala": { "state": "on" },
     "webdav": { "state": "on" },
     "search": { "state": "on" }

@@ -11,8 +11,10 @@
     ]
   },
   "flags": {
+    "git": { "state": "opt-in", "groups": ["ecrinum/labo"] },
     "nakala": { "state": "opt-in", "groups": ["ecrinum/labo"] },
-    "webdav": { "state": "opt-in", "groups": ["ecrinum/labo"] },
-    "search": { "state": "opt-in", "groups": ["ecrinum/labo"] }
+    "previewPaged": { "state": "opt-in", "groups": ["ecrinum/labo"] },
+    "search": { "state": "opt-in", "groups": ["ecrinum/labo"] },
+    "webdav": { "state": "opt-in", "groups": ["ecrinum/labo"] }
   }
 }
