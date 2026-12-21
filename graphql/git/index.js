@@ -34,8 +34,8 @@ const SIGNATURE = { name: 'Stylo', email: 'stylo@ecrituresnumeriques.ca' }
 /**
  * Builds the Git objects of a corpus and its commit.
  *
- * @param {object} corpus
- * @param {object[]} articles - ordered articles, with their Markdown content
+ * @param {import('../helpers/layout.js').LayoutCorpus} corpus
+ * @param {import('../helpers/layout.js').LayoutArticle[]} articles - ordered articles
  * @returns {{ head: string, objects: import('../helpers/git.js').GitObject[] }}
  */
 function corpusRepository(corpus, articles) {

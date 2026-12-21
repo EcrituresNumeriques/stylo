@@ -8,6 +8,30 @@ const YAML = require('js-yaml')
  */
 
 /**
+ * A corpus, as laid out in its Git repository.
+ *
+ * @typedef {object} LayoutCorpus
+ * @property {unknown} _id
+ * @property {string} name
+ * @property {string} [type]
+ * @property {string} [description]
+ * @property {{ _id: unknown, displayName?: string, firstName?: string, lastName?: string, institution?: string } | null} [creator]
+ * @property {{ _id: unknown, name?: string, description?: string } | null} [workspace]
+ * @property {object} [metadata]
+ * @property {Date} [updatedAt]
+ */
+
+/**
+ * An article of a corpus, with its Markdown content.
+ *
+ * @typedef {object} LayoutArticle
+ * @property {unknown} _id
+ * @property {string} [title]
+ * @property {{ md?: string, bib?: string, metadata?: object }} workingVersion
+ * @property {Date} [updatedAt]
+ */
+
+/**
  * @param {string} [str]
  * @returns {string}
  */
@@ -44,8 +68,8 @@ const toJSON = (value) => JSON.stringify(value, null, 2)
  * The creator and the workspace are described without private data (email, username…),
  * since the repository can be published.
  *
- * @param {{ _id: unknown, name: string, type?: string, description?: string, creator?: { _id: unknown, displayName?: string, firstName?: string, lastName?: string, institution?: string } | null, workspace?: { _id: unknown, name?: string, description?: string } | null, metadata?: object }} corpus
- * @param {{ _id: unknown, title?: string, workingVersion: { md?: string, bib?: string, metadata?: object } }[]} articles - ordered articles, with their Markdown content
+ * @param {LayoutCorpus} corpus
+ * @param {LayoutArticle[]} articles - ordered articles
  * @returns {Layout}
  */
 function corpusLayout(corpus, articles) {
